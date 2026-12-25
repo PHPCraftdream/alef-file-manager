@@ -2,30 +2,53 @@
 
 Файловый менеджер — приложение для [Alef runtime](https://github.com/PHPCraftdream/alef-runtime). Страница на React,
 TypeScript и Tailwind работает внутри встроенного Servo и ходит к системе через `@alef-runtime/api`:
-каталог читает модуль `fs`, язык интерфейса (ru, en, he с RTL) хранит `store`, заголовок окна и его состояние ведёт `window`.
-Манифест — `alef.ktav` (id `org.alef.filemanager`): чтение разрешено только в `$HOME/**`, запись, сеть и команды закрыты.
+папки читает модуль `fs`, язык интерфейса (ru, en, he с RTL) хранит `store`, заголовок окна и его состояние ведёт `window`.
+Манифест — `alef.ktav` (id `org.alef.filemanager`): чтение разрешено только в `$HOME/**`, запись, сеть и команды закрыты,
+а `external.load.images` разрешает `data:` для значков файлов.
 
 Репозиторий — обычное приложение Alef, устроенное как проект из `npm create alef-runtime`: манифест и `icon.png` лежат
 в корне, веб-ресурсы собираются в `dist`, команды `dev`, `build` и `pack` даёт `@alef-runtime/tools`.
 
-## Состояние
+## Что умеет
 
-Приложение перенесено из репозитория runtime (прежнее имя AlefFileManager) одним коммитом, без истории; источник —
-коммит `d94f625` репозитория alef-runtime. Пакеты `@alef-runtime/api`, `@alef-runtime/tools` и
-`@alef-runtime/runtime` ещё не опубликованы в npm, поэтому `npm install` здесь заработает после первого релиза runtime.
-Тесты страницы (обёртка `src/native/api.ts` поверх поддельного runtime) и CI не переносились: они опирались на исходники
-пакета `api` и на e2e-обвязку из репозитория runtime и вернутся, когда пакеты будут опубликованы.
+Просмотр папок без изменения файлов: история, путь крошками и строкой ввода, боковая панель с известными папками и
+дисками, список с сортировкой и виртуальной прокруткой, чтение большой папки порциями, живое обновление, значки
+системы, управление клавиатурой и мышью, интерфейс en (по умолчанию), ru, he с RTL. Копирования, переноса, удаления и
+переименования пока нет. Диски вне `$HOME` видны, но не читаются, пока манифест не получит на них право.
+
+Устройство: `src/logic` — чистая логика без React и runtime (тесты в `tests`), `src/native` — единственный доступ
+к runtime, `src/ui` — интерфейс, `src/i18n` — переводы.
+
+## Пакеты runtime
+
+`@alef-runtime/api` и `@alef-runtime/tools` не опубликованы в npm, поэтому обычный `npm install` пока не работает.
+Пакеты берутся из клона репозитория runtime (ветка `fm-ready`, пока она не влита в `main`):
+
+```sh
+git clone -b fm-ready https://github.com/PHPCraftdream/alef-runtime.git ../alef-runtime
+npm run link:runtime
+```
+
+Другое расположение клона задаётся переменной `ALEF_RUNTIME_DIR`. Скрипт `scripts/link-runtime.mjs`:
+
+1. ставит зависимости клона (`npm ci`), если в нём нет TypeScript;
+2. собирает `dist` пакета `api` (его `exports` указывают на `dist`, не на `src`; `tools` сборки не требует);
+3. упаковывает оба пакета в `.runtime/packs` и выполняет `npm install --no-package-lock`, временно подставив эти
+   архивы в `package.json`; после установки файл восстанавливается.
+
+Параметры после `--` уходят в `npm install`. После обновления клона запустите скрипт снова. Когда пакеты
+опубликуют, достаточно обычного `npm install`.
 
 ## Работа
 
-Нужен Node.js >= 22.12.0. После публикации пакетов:
+Нужен Node.js >= 22.12.0.
 
 ```sh
-npm install
-npm run dev          # сервер Rsbuild на 127.0.0.1:3000
-npx alef-runtime dev # запускает сервер и окно runtime
+npm run dev              # сервер Rsbuild на 127.0.0.1:3000
+npx alef-runtime dev     # запускает сервер и окно runtime
 npm run typecheck
 npm run lint
+npm test
 npx alef-runtime build   # каталог приложения: манифест, иконка, ресурсы
 npx alef-runtime pack --key <имя ключа>   # пакет .alef
 ```

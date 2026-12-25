@@ -2,3 +2,5 @@
 /dist/
 /app-build/
 *.tsbuildinfo
+/worktrees/
+/.runtime/
