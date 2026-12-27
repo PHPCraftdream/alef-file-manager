@@ -24,10 +24,10 @@ TypeScript и Tailwind работает внутри встроенного Serv
 ## Пакеты runtime
 
 `@alef-runtime/api` и `@alef-runtime/tools` не опубликованы в npm, поэтому обычный `npm install` пока не работает.
-Пакеты берутся из клона репозитория runtime (ветка `fm-ready`, пока она не влита в `main`):
+Пакеты берутся из клона репозитория runtime:
 
 ```sh
-git clone -b fm-ready https://github.com/PHPCraftdream/alef-runtime.git ../alef-runtime
+git clone https://github.com/PHPCraftdream/alef-runtime.git ../alef-runtime
 npm run link:runtime
 ```
 
