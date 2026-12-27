@@ -1,0 +1,89 @@
+{
+  "componentBases": [
+    "AppComponent"
+  ],
+  "classes": {
+    "css": [
+      "src/styles/**/*.css"
+    ],
+    "families": [
+      "neutral",
+      "accent",
+      "danger",
+      "control",
+      "quiet",
+      "picked",
+      "cursor",
+      "marked"
+    ],
+    "deliveries": {
+      "solid": [
+        "fill",
+        "on-fill"
+      ],
+      "soft": [
+        "wash",
+        "ink"
+      ],
+      "outline": [
+        "edge",
+        "ink"
+      ],
+      "plain": [
+        "ink"
+      ],
+      "subtle": [
+        "ink-subtle"
+      ],
+      "row": [
+        "wash",
+        "ink",
+        "edge"
+      ]
+    }
+  },
+  "rules": {
+    "carburetor/no-parent-import": [
+      "error",
+      {
+        "roots": [
+          {
+            "path": "src",
+            "prefix": "#src/"
+          }
+        ]
+      }
+    ],
+    "carburetor/max-line-length": "error",
+    "carburetor/no-blank-line-after-tsdoc": "error",
+    "carburetor/require-blank-line-before-tsdoc": "error",
+    "carburetor/require-tsdoc": "error",
+    "carburetor/tsdoc-blank-line-before-tags": "error",
+    "carburetor/one-export-per-file": "error",
+    "carburetor/prefer-readonly-array-param": "error",
+    "carburetor/no-module-level-store": "error",
+    "carburetor/require-function-class": "error",
+    "carburetor/max-folder-files": [
+      "error",
+      {
+        "max": 7
+      }
+    ],
+    "carburetor/max-folder-dirs": [
+      "error",
+      {
+        "max": 7
+      }
+    ],
+    "carburetor/no-unused-class": "error",
+    "carburetor/valid-palette-token": "error",
+    "carburetor/valid-color-role": "error",
+    "carburetor/valid-tone-class": "error",
+    "carburetor/valid-trait-class": "error",
+    "carburetor/valid-pattern-class": "error",
+    "carburetor/valid-function-class": "error",
+    "carburetor/no-unknown-class-reference": "error",
+    "carburetor/no-duplicate-class": "error",
+    "carburetor/no-conflicting-classes": "error"
+  }
+}

@@ -1,0 +1,29 @@
+@layer components {
+  .tab-bar {
+    @apply shape-bar layout-row layout-snug layout-fixed tone-surface-raised;
+  }
+
+  .tab-strip {
+    @apply shape-fill layout-row layout-snug layout-grow layout-clip tone-neutral-plain;
+  }
+
+  .tab-item {
+    @apply shape-tab layout-row tone-neutral-subtle;
+
+    &[data-active='true'] {
+      @apply tone-surface-page;
+    }
+  }
+
+  .tab-title {
+    @apply shape-button shape-fill layout-row layout-grow focus-ring behavior-click tone-control-soft;
+  }
+
+  .tab-name {
+    @apply type-cut layout-clip tone-neutral-plain;
+  }
+
+  .tab-close {
+    @apply shape-toggle layout-center layout-fixed focus-ring behavior-click tone-control-soft;
+  }
+}

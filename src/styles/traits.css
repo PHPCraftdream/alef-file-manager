@@ -1,0 +1,271 @@
+@utility shape-screen {
+  @apply h-screen;
+}
+
+@utility shape-fill {
+  @apply min-h-0 min-w-0;
+}
+
+@utility shape-full {
+  @apply max-w-full;
+}
+
+@utility shape-bar {
+  @apply px-2 py-1 border-b;
+}
+
+@utility shape-footer {
+  @apply px-3 py-1 border-t;
+}
+
+@utility shape-title {
+  @apply h-10 border-b;
+}
+
+@utility shape-line {
+  @apply border-b;
+}
+
+@utility shape-note {
+  @apply px-3 py-1;
+}
+
+@utility shape-chip {
+  @apply px-1 py-1 rounded;
+}
+
+@utility shape-button {
+  @apply h-8 px-2 rounded-md;
+}
+
+@utility shape-square {
+  @apply h-8 w-8 rounded-md;
+}
+
+@utility shape-window {
+  @apply w-12;
+}
+
+@utility shape-logo {
+  @apply h-5 w-5 rounded-sm;
+}
+
+@utility shape-icon {
+  @apply h-4 w-4 me-2 rounded-sm;
+}
+
+@utility shape-large {
+  @apply h-16 w-16 rounded-md;
+}
+
+@utility shape-field {
+  @apply h-8 px-2 rounded-md border;
+}
+
+@utility shape-side {
+  @apply border-e p-2;
+}
+
+@utility shape-group {
+  @apply p-0 me-3;
+}
+
+@utility shape-cell {
+  @apply px-2;
+}
+
+@utility shape-name {
+  @apply px-3 min-w-0;
+}
+
+@utility shape-size {
+  @apply w-24;
+}
+
+@utility shape-kind {
+  @apply w-32;
+}
+
+@utility shape-date {
+  @apply w-37;
+}
+
+@utility shape-tile {
+  @apply rounded-md p-1;
+}
+
+@utility shape-tab {
+  @apply h-8 max-w-52 min-w-0 rounded-t-md;
+}
+
+@utility shape-pad {
+  @apply p-6;
+}
+
+@utility shape-reading {
+  @apply max-w-md;
+}
+
+@utility shape-above {
+  @apply mt-4;
+}
+
+@utility shape-bottom {
+  @apply mt-auto pt-3;
+}
+
+@utility shape-section {
+  @apply mt-3 pt-2 border-t;
+}
+
+@utility shape-edge {
+  @apply w-1;
+}
+
+@utility shape-item {
+  @apply rounded-md;
+}
+
+@utility shape-toggle {
+  @apply h-6 w-6 rounded;
+}
+
+@utility shape-top {
+  @apply py-1;
+}
+
+@utility layout-column {
+  @apply flex flex-col;
+}
+
+@utility layout-row {
+  @apply flex items-center;
+}
+
+@utility layout-strip {
+  @apply flex items-stretch;
+}
+
+@utility layout-center {
+  @apply flex items-center justify-center;
+}
+
+@utility layout-tile {
+  @apply flex flex-col items-center justify-center;
+}
+
+@utility layout-wrap {
+  @apply flex flex-wrap;
+}
+
+@utility layout-snug {
+  @apply gap-1;
+}
+
+@utility layout-gap {
+  @apply gap-2;
+}
+
+@utility layout-wide {
+  @apply gap-4;
+}
+
+@utility layout-between {
+  @apply justify-between;
+}
+
+@utility layout-grow {
+  @apply flex-1;
+}
+
+@utility layout-fixed {
+  @apply shrink-0;
+}
+
+@utility layout-clip {
+  @apply overflow-hidden;
+}
+
+@utility layout-scroll {
+  @apply overflow-y-auto overflow-x-hidden;
+}
+
+@utility layout-anchor {
+  @apply relative;
+}
+
+@utility layout-float {
+  @apply absolute;
+}
+
+@utility layout-over {
+  @apply absolute inset-x-0 top-16;
+}
+
+@utility layout-block {
+  @apply block;
+}
+
+@utility layout-none {
+  @apply hidden;
+}
+
+@utility type-base {
+  @apply text-sm;
+}
+
+@utility type-small {
+  @apply text-xs;
+}
+
+@utility type-cut {
+  @apply text-ellipsis whitespace-nowrap;
+}
+
+@utility type-nowrap {
+  @apply whitespace-nowrap;
+}
+
+@utility type-start {
+  @apply text-start;
+}
+
+@utility type-end {
+  @apply text-end;
+}
+
+@utility type-center {
+  @apply text-center;
+}
+
+@utility type-underline {
+  @apply underline;
+}
+
+@utility motion-mirror {
+  @apply rtl:-scale-x-100;
+}
+
+@utility focus-ring {
+  @apply focus-visible:outline-2 focus-visible:-outline-offset-2;
+}
+
+@utility focus-mark {
+  @apply outline-1 -outline-offset-1;
+}
+
+@utility behavior-click {
+  @apply cursor-pointer select-none disabled:cursor-default;
+}
+
+@utility behavior-still {
+  @apply cursor-default select-none;
+}
+
+@utility behavior-resize {
+  @apply cursor-col-resize select-none touch-none;
+}
+
+@utility effect-dim {
+  @apply disabled:opacity-40;
+}

@@ -1,19 +1,69 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "jsx-a11y", "oxc"],
+  "extends": [
+    "./node_modules/@react-carburetor/core/dist/lint/recommended.oxlintrc.json",
+    "./node_modules/@react-carburetor/core/dist/lint/house-style.oxlintrc.json",
+    "./node_modules/@react-carburetor/core/dist/lint/no-hooks.oxlintrc.json"
+  ],
+  "plugins": [
+    "typescript",
+    "react",
+    "jsx-a11y",
+    "oxc"
+  ],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
   },
-  "env": { "browser": true, "node": true },
-  "ignorePatterns": ["node_modules", "dist"],
-  "overrides": [
-    { "files": ["src/ui/list/*.tsx"], "rules": { "jsx-a11y/prefer-tag-over-role": "off" } }
+  "env": {
+    "browser": true,
+    "node": true
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "dist"
   ],
+  "settings": {
+    "carburetor": {
+      "componentBases": [
+        "AppComponent"
+      ]
+    }
+  },
   "rules": {
     "eslint/no-undef": "error",
     "eslint/no-unused-vars": "error",
-    "react/rules-of-hooks": "error",
-    "react/react-in-jsx-scope": "off"
-  }
+    "react/react-in-jsx-scope": "off",
+    "carburetor/no-parent-import": [
+      "error",
+      {
+        "roots": [
+          {
+            "path": "src",
+            "prefix": "#src/"
+          }
+        ]
+      }
+    ],
+    "carburetor/max-line-length": "error",
+    "carburetor/no-blank-line-after-tsdoc": "error",
+    "carburetor/require-blank-line-before-tsdoc": "error",
+    "carburetor/require-tsdoc": "error",
+    "carburetor/tsdoc-blank-line-before-tags": "error",
+    "carburetor/one-export-per-file": "error",
+    "carburetor/prefer-readonly-array-param": "error",
+    "carburetor/no-module-level-store": "error",
+    "carburetor/require-function-class": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/ui/view/**/*.tsx",
+        "src/ui/tree/Resizer.tsx"
+      ],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    }
+  ]
 }

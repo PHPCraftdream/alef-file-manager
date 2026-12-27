@@ -1,0 +1,77 @@
+@layer components {
+  .app-screen {
+    @apply shape-screen type-base layout-column layout-clip tone-surface-page;
+  }
+
+  .app-body {
+    @apply shape-fill layout-strip layout-grow tone-neutral-plain;
+  }
+
+  .title-bar {
+    @apply shape-title layout-strip layout-fixed tone-surface-raised;
+  }
+
+  .title-drag {
+    @apply shape-name layout-row layout-gap layout-grow type-start focus-ring behavior-still tone-neutral-plain;
+  }
+
+  .title-logo {
+    @apply shape-logo tone-neutral-plain;
+  }
+
+  .title-text {
+    @apply type-cut layout-clip tone-neutral-subtle;
+  }
+
+  .window-buttons {
+    @apply layout-strip layout-fixed tone-neutral-plain;
+  }
+
+  .window-button {
+    @apply shape-window layout-center focus-ring behavior-click effect-dim tone-control-soft;
+  }
+
+  .close-button {
+    @apply shape-window layout-center focus-ring behavior-click effect-dim tone-danger-soft;
+  }
+
+  .error-text {
+    @apply shape-note tone-danger-subtle;
+  }
+
+  .notice-bar {
+    @apply shape-note layout-row layout-wide tone-neutral-plain;
+  }
+
+  .notice-text {
+    @apply tone-danger-subtle;
+  }
+
+  .link-button {
+    @apply shape-chip type-underline focus-ring behavior-click tone-control-soft;
+  }
+
+  .status-bar {
+    @apply shape-footer type-small layout-row layout-between layout-wide layout-fixed tone-surface-raised;
+  }
+
+  .status-group {
+    @apply layout-row layout-wide tone-neutral-subtle;
+  }
+
+  .status-text {
+    @apply type-nowrap tone-neutral-subtle;
+  }
+
+  .transfer-group {
+    @apply shape-fill layout-row layout-gap tone-neutral-subtle;
+  }
+
+  .transfer-text {
+    @apply type-cut layout-clip tone-neutral-subtle;
+  }
+
+  .language-bar {
+    @apply shape-bottom type-small layout-wrap layout-snug layout-fixed tone-neutral-plain;
+  }
+}

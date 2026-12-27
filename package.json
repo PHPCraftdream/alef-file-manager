@@ -5,13 +5,15 @@
   "description": "File manager application for the Alef runtime",
   "license": "MIT OR Apache-2.0",
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "link:runtime": "node scripts/link-runtime.mjs",
-    "dev": "rsbuild dev",
-    "build": "rsbuild build",
+    "dev": "rspack dev",
+    "build": "rspack build",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --config .oxlintrc.json src --max-warnings 0",
+    "lint": "oxlint --config .oxlintrc.json src tests --max-warnings 0 && carburetor-lint --deny-warnings --check-suppressions src tests && carburetor-lint --deny-warnings src tests",
     "test": "node --experimental-strip-types --test \"tests/*.test.ts\""
   },
   "dependencies": {
@@ -19,24 +21,29 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "i18next": "26.4.2",
-    "react-i18next": "17.0.15"
+    "@react-carburetor/core": "0.5.0"
   },
   "devDependencies": {
     "@alef-runtime/tools": "0.1.0",
-    "@rsbuild/core": "2.2.9",
-    "@rsbuild/plugin-react": "2.1.0",
-    "@rsbuild/plugin-tailwindcss": "2.0.3",
     "tailwindcss": "4.3.3",
     "typescript": "7.0.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@types/node": "24.13.6",
-    "oxlint": "1.85.0"
+    "oxlint": "1.85.0",
+    "@react-carburetor/lint": "0.5.0",
+    "@rspack/core": "2.3.7",
+    "@rspack/cli": "2.3.7",
+    "@rspack/dev-server": "2.2.3",
+    "@tailwindcss/webpack": "4.3.3"
   },
   "alef-runtime": {
     "dev": "npm run dev",
     "devUrl": "http://127.0.0.1:3000",
     "build": "npm run build",
     "outDir": "dist"
+  },
+  "imports": {
+    "#src/*": "./src/*"
   }
 }

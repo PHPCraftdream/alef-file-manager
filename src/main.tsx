@@ -1,9 +1,9 @@
 import { createRoot } from 'react-dom/client';
-import { i18nReady } from './i18n';
-import App from './ui/App';
-import './ui/styles.css';
+import { startI18n } from './i18n/startI18n.ts';
+import { App } from './ui/app/App.tsx';
+import './styles/index.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Application mount point is missing.');
-await i18nReady;
+await startI18n();
 createRoot(root).render(<App />);

@@ -1,0 +1,99 @@
+import { Carburetor, bind } from '@react-carburetor/core';
+import { nativeWindow, type Unlisten, type WindowState } from '#src/native/window.ts';
+import type { AppState, Notice } from './types.ts';
+
+/** Takes the state of the window. */
+function frame(draft: AppState, state: WindowState): void {
+  draft.window = state;
+}
+
+/** Takes a failure of the application. */
+function broke(draft: AppState, error: string): void {
+  draft.error = error;
+}
+
+/** Shows or takes away a notice. */
+function tell(draft: AppState, notice: Notice | null): void {
+  draft.notice = notice;
+}
+
+/** Starts or ends the typing of the path. */
+function type(draft: AppState, editing: boolean): void {
+  draft.editing = editing;
+}
+
+/** Opens or closes the settings of the tree. */
+function configure(draft: AppState, configuring: boolean): void {
+  draft.configuring = configuring;
+}
+
+/** What belongs to the window itself. */
+export class AppStore extends Carburetor<AppState> {
+  /** Starts quiet. */
+  constructor() {
+    super({ window: null, error: '', notice: null, editing: false, configuring: false });
+  }
+
+  /** Shows a failure. */
+  @bind
+  fail(failure: unknown): void {
+    this.update(broke, failure instanceof Error ? failure.message : String(failure));
+  }
+
+  /** Says that an action did not work out. */
+  notify(key: Notice['key'], code: string): void {
+    this.update(tell, { key, code });
+  }
+
+  /** Takes the notice away. */
+  @bind
+  dismiss(): void {
+    this.update(tell, null);
+  }
+
+  /** Starts typing the path. */
+  @bind
+  edit(): void {
+    this.update(type, true);
+  }
+
+  /** Stops typing the path. */
+  @bind
+  endEdit(): void {
+    this.update(type, false);
+  }
+
+  /** Opens or closes the settings of the tree. */
+  @bind
+  toggleConfiguring(): void {
+    this.update(configure, !this.data.configuring);
+  }
+
+  /** Follows the window until the returned function is called. */
+  watchWindow(): Unlisten {
+    const controller = new AbortController();
+    let release: Unlisten | undefined;
+
+    /** Keeps the release, or releases at once when nobody listens any more. */
+    const keep = (unlisten: Unlisten): void => {
+      if (controller.signal.aborted) unlisten();
+      else release = unlisten;
+    };
+
+    /** A failure of a watch that is still wanted. */
+    const failed = (failure: unknown): void => {
+      if (!controller.signal.aborted) this.fail(failure);
+    };
+    void nativeWindow.watch(this.framed, controller.signal).then(keep).catch(failed);
+    return () => {
+      controller.abort();
+      release?.();
+    };
+  }
+
+  /** The window changed. */
+  @bind
+  private framed(state: WindowState): void {
+    this.update(frame, state);
+  }
+}

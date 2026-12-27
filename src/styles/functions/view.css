@@ -1,0 +1,161 @@
+@layer components {
+  .view-area {
+    @apply shape-fill layout-column layout-grow layout-anchor tone-neutral-plain;
+  }
+
+  .view-panel {
+    @apply shape-fill layout-column layout-grow tone-neutral-plain;
+  }
+
+  .hidden-panel {
+    @apply layout-none tone-neutral-plain;
+  }
+
+  .empty-note {
+    @apply layout-over type-center tone-neutral-subtle;
+  }
+
+  .error-panel {
+    @apply shape-pad type-center layout-tile layout-grow tone-neutral-plain;
+  }
+
+  .error-message {
+    @apply shape-reading tone-danger-subtle;
+  }
+
+  .error-actions {
+    @apply shape-above layout-wrap layout-gap tone-neutral-plain;
+  }
+
+  .action-button {
+    @apply shape-button type-base layout-center layout-fixed focus-ring behavior-click effect-dim tone-control-soft;
+  }
+
+  .file-grid {
+    @apply shape-fill layout-column layout-grow focus-ring tone-neutral-plain;
+  }
+
+  .header-group {
+    @apply shape-line layout-fixed tone-surface-page;
+  }
+
+  .header-row {
+    @apply layout-row tone-neutral-subtle;
+  }
+
+  .header-button {
+    @apply shape-top type-cut type-start layout-clip layout-grow focus-ring behavior-click tone-control-soft;
+  }
+
+  .name-column {
+    @apply shape-name layout-strip layout-grow tone-neutral-subtle;
+  }
+
+  .size-column {
+    @apply shape-size shape-cell layout-strip layout-fixed tone-neutral-subtle;
+  }
+
+  .kind-column {
+    @apply shape-kind shape-cell layout-strip layout-fixed tone-neutral-subtle;
+  }
+
+  .date-column {
+    @apply shape-date shape-cell layout-strip layout-fixed tone-neutral-subtle;
+  }
+
+  .sort-mark {
+    @apply layout-fixed tone-neutral-subtle;
+  }
+
+  .grid-body {
+    @apply shape-fill layout-grow layout-scroll tone-neutral-plain;
+  }
+
+  .grid-canvas {
+    @apply layout-anchor tone-neutral-plain;
+  }
+
+  .file-row {
+    @apply shape-item layout-row type-nowrap layout-float focus-mark behavior-still tone-quiet-row;
+
+    &[data-mark='selected'] {
+      @apply tone-picked-row;
+    }
+
+    &[data-mark='cursor'] {
+      @apply tone-cursor-row;
+    }
+
+    &[data-mark='marked'] {
+      @apply tone-marked-row;
+    }
+  }
+
+  .file-tile {
+    @apply shape-tile layout-strip type-nowrap layout-float focus-mark behavior-still tone-quiet-row;
+
+    &[data-mark='selected'] {
+      @apply tone-picked-row;
+    }
+
+    &[data-mark='cursor'] {
+      @apply tone-cursor-row;
+    }
+
+    &[data-mark='marked'] {
+      @apply tone-marked-row;
+    }
+  }
+
+  .name-cell {
+    @apply shape-name layout-row layout-grow layout-clip tone-neutral-plain;
+  }
+
+  .tile-cell {
+    @apply shape-fill layout-tile layout-snug layout-grow tone-neutral-plain;
+  }
+
+  .file-name {
+    @apply type-cut layout-clip tone-neutral-plain;
+
+    &[data-hidden='true'] {
+      @apply tone-neutral-subtle;
+    }
+  }
+
+  .tile-name {
+    @apply shape-full type-small type-cut layout-clip tone-neutral-plain;
+
+    &[data-hidden='true'] {
+      @apply tone-neutral-subtle;
+    }
+  }
+
+  .size-cell {
+    @apply shape-size type-end shape-cell type-cut layout-clip layout-fixed tone-neutral-plain;
+  }
+
+  .kind-cell {
+    @apply shape-kind shape-cell type-cut layout-clip layout-fixed tone-neutral-plain;
+  }
+
+  .date-cell {
+    @apply shape-date shape-cell type-cut layout-clip layout-fixed tone-neutral-plain;
+  }
+
+  .small-icon {
+    @apply shape-icon layout-fixed tone-neutral-plain;
+  }
+
+  .big-icon {
+    @apply shape-large layout-fixed tone-neutral-plain;
+  }
+
+  .small-blank {
+    @apply shape-icon layout-fixed tone-neutral-solid;
+  }
+
+  .big-blank {
+    @apply shape-large layout-block layout-fixed tone-neutral-solid;
+  }
+}

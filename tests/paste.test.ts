@@ -1,13 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { numberedName, paste, type Operation } from '../src/logic/paste.ts';
-import { isSamePath, joinPath, nameOf } from '../src/logic/paths.ts';
+import { numberedName } from '#src/logic/files/paste/numberedName.ts';
+import { paste } from '#src/logic/files/paste/paste.ts';
+import type { Operation } from '#src/logic/files/paste/types.ts';
+import { isSamePath } from '#src/logic/files/paths/isSamePath.ts';
+import { joinPath } from '#src/logic/files/paths/joinPath.ts';
+import { nameOf } from '#src/logic/files/paths/nameOf.ts';
 
-async function run(paths: string[], operation: Operation, folder: string, taken: string[] = []) {
+/** Whether the name says it is a folder. */
+async function isFolder(path: string): Promise<boolean> {
+  return path.endsWith('dir.d');
+}
+
+/** An entry begins: nothing to note. */
+function started(): void {}
+
+/** Pastes into a folder where `taken` names exist, and tells what went where. */
+async function run(paths: readonly string[], operation: Operation, folder: string, taken: readonly string[] = []) {
   const done: [string, string][] = [];
-  await paste(paths, operation, folder, {
-    isFolder: async path => path.endsWith('dir.d'),
-    started: () => {},
+  await paste({ paths, operation, folder }, {
+    isFolder,
+    started,
     transfer: async (from, to) => {
       if (taken.includes(to)) throw Object.assign(new Error('taken'), { code: 'ALREADY_EXISTS' });
       done.push([from, to]);
@@ -39,6 +52,11 @@ test('next to the source a copy is numbered and a cut does nothing', async () =>
   assert.deepEqual(await run(['/x/a.txt'], 'cut', '/x'), []);
 });
 
+/** A system that refuses. */
+async function denied(): Promise<void> {
+  throw Object.assign(new Error('no'), { code: 'PERMISSION_DENIED' });
+}
+
 test('other failures and an abort stop the paste', async () => {
   const controller = new AbortController();
   const done: string[] = [];
@@ -50,8 +68,12 @@ test('other failures and an abort stop the paste', async () => {
       controller.abort();
     },
   };
-  await assert.rejects(paste(['/x/a', '/x/b'], 'copy', '/y', actions, controller.signal), { name: 'AbortError' });
+  const copy = { paths: ['/x/a', '/x/b'], operation: 'copy', folder: '/y' } as const;
+  await assert.rejects(paste(copy, actions, controller.signal), { name: 'AbortError' });
   assert.deepEqual(done, ['/x/a']);
-  const denied = async () => { throw Object.assign(new Error('no'), { code: 'PERMISSION_DENIED' }); };
-  await assert.rejects(paste(['/x/a'], 'cut', '/y', { ...actions, transfer: denied }, new AbortController().signal), { code: 'PERMISSION_DENIED' });
+
+  const cut = { paths: ['/x/a'], operation: 'cut', folder: '/y' } as const;
+  await assert.rejects(paste(cut, { ...actions, transfer: denied }, new AbortController().signal), {
+    code: 'PERMISSION_DENIED',
+  });
 });
