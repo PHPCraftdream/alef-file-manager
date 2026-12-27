@@ -8,7 +8,7 @@ import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 
 /** The field a path is typed into; `Enter` goes there, `Escape` leaves. */
-export class PathField extends AppComponent<{ path: string }, { text: string }> {
+export class PathField extends AppComponent<{ pane: number; path: string }, { text: string }> {
   private readonly input = createRef<HTMLInputElement>();
   state = { text: this.props.path };
 
@@ -47,9 +47,11 @@ export class PathField extends AppComponent<{ path: string }, { text: string }> 
     if (expanded) void normalizePath(expanded).then(this.visit).catch(app.fail);
   }
 
-  /** Shows the folder in the tab. */
+  /** Shows the folder in the pane. */
   @bind
   private visit(path: string): void {
-    this.resolve(tabsToken).visit(path);
+    const tabs = this.resolve(tabsToken);
+    tabs.focus(this.props.pane);
+    tabs.visit(path);
   }
 }

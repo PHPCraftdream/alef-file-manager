@@ -12,9 +12,6 @@
     @apply shape-mark layout-crest tone-accent-solid;
   }
 
-  .pane-title {
-    @apply type-cut layout-clip tone-neutral-subtle;
-  }
 
   .view-panel {
     @apply shape-fill layout-column layout-grow tone-neutral-plain;

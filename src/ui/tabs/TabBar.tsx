@@ -6,15 +6,18 @@ import { TabItem } from './TabItem.tsx';
 
 /** The open tabs. */
 export class TabBar extends AppComponent {
-  /** Draws the tabs and the button for one more. */
+  /** Draws the tabs, the button for one more and the one that splits the shown tab. */
   render() {
-    const { order } = this.useCarburetor(this.resolve(tabsToken));
+    const { order, tabs, active } = this.useCarburetor(this.resolve(tabsToken));
+    const split = (tabs[active]?.panes.length ?? 0) > 1;
     return (
       <div className="tab-bar">
         <div role="tablist" aria-label={this.translate('tabs')} className="tab-strip">
           {order.map(this.renderTab)}
         </div>
         <IconButton icon="plus" label={this.translate('newTab')} onClick={this.add} />
+        <IconButton icon={split ? 'maximize' : 'split'} label={this.translate(split ? 'unsplit' : 'split')}
+          onClick={this.resolve(tabsToken).split} />
       </div>
     );
   }

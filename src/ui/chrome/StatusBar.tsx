@@ -4,6 +4,7 @@ import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { ListSwitches } from '#src/ui/toolbar/ListSwitches.tsx';
 import { TransferBar } from './TransferBar.tsx';
 
 /** How many entries there are and what is selected. */
@@ -24,6 +25,7 @@ export class StatusBar extends AppComponent {
           {!folder.watching && this.renderWord('noWatch')}
         </output>
         <TransferBar />
+        <ListSwitches />
       </footer>
     );
   }

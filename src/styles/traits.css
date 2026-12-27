@@ -244,7 +244,7 @@
 }
 
 @utility layout-over {
-  @apply absolute inset-x-0 top-16;
+  @apply absolute inset-0 flex items-center justify-center;
 }
 
 @utility layout-block {
