@@ -5,7 +5,6 @@ import { appToken } from '#src/stores/app/appToken.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
-import { IconButton } from '#src/ui/common/IconButton.tsx';
 import { CrumbButton } from './CrumbButton.tsx';
 import { PathField } from './PathField.tsx';
 
@@ -23,19 +22,18 @@ export class PathBar extends AppComponent<{ pane: number }> {
     const panes = state.tabs[state.active]?.panes.length ?? 1;
     if (editing === pane) return <PathField pane={pane} path={path} />;
     return (
-      <>
-        <nav ref={this.trail} aria-label={this.translate('location')} dir="ltr" className="path-trail"
-          data-panes={panes}>
-          {crumbs(path).map(this.renderCrumb)}
-        </nav>
-        <IconButton icon="pencil" label={this.translate('editPath')} onClick={this.edit} />
-      </>
+      <nav ref={this.trail} aria-label={this.translate('location')} dir="ltr" className="path-trail"
+        data-panes={panes}>
+        {crumbs(path).map(this.renderCrumb)}
+        {/* Room that is always there to click, however long the path is. */}
+        <span aria-hidden="true" className="trail-end" />
+      </nav>
     );
   }
 
   /**
-   * A click beside the folders of the trail types over the path. The pencil does the same from the
-   * keyboard, so the trail takes the pointer only and listens to the element itself.
+   * A click beside the folders of the trail types over the path. The keyboard does it with `Ctrl+L`,
+   * so the trail takes the pointer only and listens to the element itself.
    */
   @bind
   private typeOver(event: Event): void {
