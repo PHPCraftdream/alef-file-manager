@@ -87,7 +87,7 @@
 }
 
 @utility shape-side {
-  @apply border-e px-2 pb-2;
+  @apply mt-1 ms-1 px-2 pb-2 rounded-t-xl border border-b-0;
 }
 
 @utility shape-head {

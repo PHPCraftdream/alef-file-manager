@@ -5,7 +5,7 @@
   }
 
   .app-screen {
-    @apply type-base layout-strip layout-grow layout-clip tone-surface-page;
+    @apply type-base layout-strip layout-grow layout-clip tone-surface-sunken;
   }
 
   .app-main {
