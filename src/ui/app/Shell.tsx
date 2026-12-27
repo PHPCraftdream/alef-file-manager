@@ -12,16 +12,18 @@ export class Shell extends AppComponent {
   /** Lays the parts out. */
   render() {
     return (
-      <div className="app-screen">
-        <TitleBar />
-        <Notices />
-        <TabBar />
-        <Toolbar />
-        <div className="app-body">
-          <Sidebar />
-          <Content />
+      <div className="window-frame">
+        <div className="app-screen">
+          <TitleBar />
+          <Notices />
+          <TabBar />
+          <Toolbar />
+          <div className="app-body">
+            <Sidebar />
+            <Content />
+          </div>
+          <StatusBar />
         </div>
-        <StatusBar />
       </div>
     );
   }

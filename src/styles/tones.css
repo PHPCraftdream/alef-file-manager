@@ -6,6 +6,10 @@
   @apply bg-surface-raised text-neutral-ink border-neutral-edge;
 }
 
+@utility tone-frame-solid {
+  @apply bg-frame-fill text-frame-on-fill;
+}
+
 @utility tone-neutral-solid {
   @apply bg-neutral-fill text-neutral-on-fill;
 }

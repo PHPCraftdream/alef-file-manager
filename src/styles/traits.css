@@ -1,5 +1,5 @@
 @utility shape-screen {
-  @apply h-screen;
+  @apply h-screen p-px;
 }
 
 @utility shape-fill {
