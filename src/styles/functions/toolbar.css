@@ -23,6 +23,10 @@
     @apply shape-field shape-fill type-nowrap layout-row layout-grow layout-clip tone-surface-page;
   }
 
+  .trail-end {
+    @apply shape-room layout-grow layout-tall tone-neutral-plain;
+  }
+
   .crumb-item {
     @apply layout-row layout-fixed tone-neutral-plain;
   }

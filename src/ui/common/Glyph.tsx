@@ -20,7 +20,6 @@ const PATHS = {
   table: 'M2 3h12v10H2zM2 6.5h12M6.5 6.5V13',
   rows: 'M3 4h10M3 8h10M3 12h10',
   tiles: 'M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z',
-  pencil: 'M3 13l1-3.5L11 2.5 13.5 5 6.5 12zM9.5 4 12 6.5',
   ascending: 'M8 13V3M4 7l4-4 4 4',
   descending: 'M8 3v10M4 9l4 4 4-4',
 };

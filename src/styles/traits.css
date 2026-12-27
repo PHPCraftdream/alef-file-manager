@@ -18,6 +18,10 @@
   @apply px-2 py-1 rounded-md;
 }
 
+@utility shape-room {
+  @apply min-w-12;
+}
+
 @utility shape-rule {
   @apply mt-1 pt-1 border-t;
 }
