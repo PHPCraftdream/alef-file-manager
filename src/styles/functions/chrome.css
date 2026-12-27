@@ -1,6 +1,11 @@
 @layer components {
+  /* A window has no system border: a hairline of the theme around it keeps it apart from what is behind. */
+  .window-frame {
+    @apply shape-screen layout-column tone-frame-solid;
+  }
+
   .app-screen {
-    @apply shape-screen type-base layout-column layout-clip tone-surface-page;
+    @apply type-base layout-column layout-grow layout-clip tone-surface-page;
   }
 
   .app-body {

@@ -18,6 +18,7 @@
   --palette-paper-100: #e9eff3;
   --palette-paper-200: #d5dfe6;
   --palette-paper-300: #c3d1da;
+  --palette-paper-400: #9db0bd;
   --palette-foam-100: #cfe6f5;
   --palette-foam-700: #0b6aa2;
   --palette-slate-900: #15232d;
@@ -39,6 +40,8 @@
   --color-neutral-ink: var(--palette-mist-100);
   --color-neutral-ink-subtle: var(--palette-mist-400);
   --color-neutral-edge: var(--palette-night-600);
+  --color-frame-fill: var(--palette-night-500);
+  --color-frame-on-fill: var(--palette-mist-100);
   --color-control-wash: var(--palette-clear);
   --color-control-wash-hover: var(--palette-night-600);
   --color-control-ink: var(--palette-mist-100);
@@ -75,6 +78,8 @@
   --color-neutral-ink: var(--palette-slate-900);
   --color-neutral-ink-subtle: var(--palette-slate-600);
   --color-neutral-edge: var(--palette-paper-200);
+  --color-frame-fill: var(--palette-paper-400);
+  --color-frame-on-fill: var(--palette-slate-900);
   --color-control-wash: var(--palette-clear);
   --color-control-wash-hover: var(--palette-paper-100);
   --color-control-ink: var(--palette-slate-900);
@@ -111,6 +116,8 @@
   --color-neutral-ink: var(--palette-white);
   --color-neutral-ink-subtle: var(--palette-gray-300);
   --color-neutral-edge: var(--palette-gray-300);
+  --color-frame-fill: var(--palette-gray-300);
+  --color-frame-on-fill: var(--palette-gray-900);
   --color-control-wash: var(--palette-clear);
   --color-control-wash-hover: var(--palette-gray-700);
   --color-control-ink: var(--palette-white);

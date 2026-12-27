@@ -14,7 +14,8 @@
       "quiet",
       "picked",
       "cursor",
-      "marked"
+      "marked",
+      "frame"
     ],
     "deliveries": {
       "solid": [
