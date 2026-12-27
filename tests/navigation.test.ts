@@ -1,22 +1,31 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { goBack, goForward, startHistory, visit } from '../src/logic/history.ts';
-import { crumbs, expandHome, isWithin, parentOf } from '../src/logic/paths.ts';
+import { crumbs } from '#src/logic/files/paths/crumbs.ts';
+import { expandHome } from '#src/logic/files/paths/expandHome.ts';
+import { isWithin } from '#src/logic/files/paths/isWithin.ts';
+import { parentOf } from '#src/logic/files/paths/parentOf.ts';
+import { goBack } from '#src/logic/nav/history/goBack.ts';
+import { goForward } from '#src/logic/nav/history/goForward.ts';
+import { startHistory } from '#src/logic/nav/history/startHistory.ts';
+import { visit } from '#src/logic/nav/history/visit.ts';
+import { commandOf } from '#src/logic/nav/shortcuts/commandOf.ts';
+
+const keys = { key: '', code: '', altKey: false, ctrlKey: false, metaKey: false, shiftKey: false };
 
 test('history remembers the cursor of the folder left', () => {
-  const second = visit(startHistory('/a'), '/a/b', '/a/b');
+  const second = visit(startHistory('/a'), { path: '/a/b', leaving: '/a/b' });
   const back = goBack(second, '/a/b/c');
   assert.deepEqual(back.current, { path: '/a', focus: '/a/b' });
   assert.deepEqual(goForward(back, null).current, { path: '/a/b', focus: '/a/b/c' });
-  assert.equal(visit(back, '/a', null), back);
-  assert.equal(visit(back, '/z', null).forward.length, 0);
+  assert.equal(visit(back, { path: '/a', leaving: null }), back);
+  assert.equal(visit(back, { path: '/z', leaving: null }).forward.length, 0);
   assert.equal(goBack(back, null), back);
 });
 
 test('crumbs of drives, shares and posix paths', () => {
-  assert.deepEqual(crumbs('C:\\a\\b').map(crumb => crumb.path), ['C:\\', 'C:\\a', 'C:\\a\\b']);
-  assert.deepEqual(crumbs('\\\\srv\\share\\a').map(crumb => crumb.path), ['\\\\srv\\share', '\\\\srv\\share\\a']);
-  assert.deepEqual(crumbs('/a/b').map(crumb => crumb.path), ['/', '/a', '/a/b']);
+  assert.deepEqual(crumbs('C:\\a\\b').map((crumb) => crumb.path), ['C:\\', 'C:\\a', 'C:\\a\\b']);
+  assert.deepEqual(crumbs('\\\\srv\\share\\a').map((crumb) => crumb.path), ['\\\\srv\\share', '\\\\srv\\share\\a']);
+  assert.deepEqual(crumbs('/a/b').map((crumb) => crumb.path), ['/', '/a', '/a/b']);
   assert.equal(parentOf('C:\\'), null);
   assert.equal(parentOf('/'), null);
   assert.equal(parentOf('/a'), '/');
@@ -32,4 +41,14 @@ test('the tilde stands for the home folder', () => {
   assert.equal(expandHome(' ~/a ', '/home/u'), '/home/u/a');
   assert.equal(expandHome('~', '/home/u'), '/home/u');
   assert.equal(expandHome('~a', '/home/u'), '~a');
+});
+
+test('keys stand for commands, a text field keeps its own', () => {
+  assert.deepEqual(commandOf({ ...keys, altKey: true, key: 'ArrowUp' }, false), { name: 'up' });
+  assert.deepEqual(commandOf({ ...keys, ctrlKey: true, code: 'KeyT' }, true), { name: 'newTab' });
+  assert.deepEqual(commandOf({ ...keys, ctrlKey: true, code: 'Digit3' }, false), { name: 'tab', index: 2 });
+  assert.deepEqual(commandOf({ ...keys, ctrlKey: true, shiftKey: true, key: 'Tab' }, false), { name: 'previousTab' });
+  assert.deepEqual(commandOf({ ...keys, ctrlKey: true, code: 'KeyC' }, false), { name: 'copy' });
+  assert.equal(commandOf({ ...keys, ctrlKey: true, code: 'KeyC' }, true), null);
+  assert.equal(commandOf({ ...keys, key: 'Backspace' }, true), null);
 });

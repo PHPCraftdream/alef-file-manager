@@ -1,0 +1,76 @@
+import { bind } from '@react-carburetor/core';
+import type { MouseEvent } from 'react';
+import type { Entry } from '#src/logic/files/entries/types.ts';
+import type { ViewKind } from '#src/logic/view/geometry/types.ts';
+import { modeOf } from '#src/logic/view/selection/modeOf.ts';
+import { select } from '#src/logic/view/selection/select.ts';
+import { appToken } from '#src/stores/app/appToken.ts';
+import { openEntry } from '#src/stores/app/openEntry.ts';
+import { folderToken } from '#src/stores/folder/folderToken.ts';
+import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
+import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { FileIcon } from '#src/ui/common/FileIcon.tsx';
+import { TableCells } from './TableCells.tsx';
+
+export interface FileItemProps {
+  entry: Entry;
+  index: number;
+  view: ViewKind;
+  mark: 'none' | 'selected' | 'cursor' | 'marked';
+  selected: boolean;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** One entry of the list, in the look of the view. */
+export class FileItem extends AppComponent<FileItemProps> {
+  /** Draws the entry where the list puts it. */
+  render() {
+    const { index, view, mark, selected, left, top, width, height } = this.props;
+    const style = { insetInlineStart: left, top, width, height };
+    return (
+      // The grid holds the focus and handles the keys for its rows.
+      /* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
+         -- the grid has the focus and the keys */
+      <div role="row" id={`row-${index}`} aria-rowindex={index + 2} aria-selected={selected} data-mark={mark}
+        className={view === 'icons' ? 'file-tile' : 'file-row'} style={style} onClick={this.pick}
+        onDoubleClick={this.open} onAuxClick={this.aside}>
+        {view === 'table' ? <TableCells entry={this.props.entry} /> : this.renderName(view === 'icons')}
+      </div>
+    );
+  }
+
+  /** The icon and the name, side by side or one above the other. */
+  private renderName(large: boolean) {
+    const { kind, name, hidden } = this.props.entry;
+    return (
+      <span role="gridcell" className={large ? 'tile-cell' : 'name-cell'}>
+        <FileIcon kind={kind} name={name} large={large} />
+        <bdi className={large ? 'tile-name' : 'file-name'} data-hidden={hidden}>{name}</bdi>
+      </span>
+    );
+  }
+
+  /** Selects with the pointer. */
+  @bind
+  private pick(event: MouseEvent): void {
+    const { listing } = this.resolve(folderToken).getData();
+    const mode = modeOf(event);
+    this.resolve(tabsToken).select((selection) => select(selection, listing.rows, this.props.index, mode));
+  }
+
+  /** Opens the entry. */
+  @bind
+  private open(): void {
+    void openEntry(this.props.entry, { tabs: this.resolve(tabsToken), app: this.resolve(appToken) });
+  }
+
+  /** The middle button opens a folder in a tab of its own. */
+  @bind
+  private aside(event: MouseEvent): void {
+    if (event.button !== 1 || this.props.entry.kind !== 'dir') return;
+    void openEntry(this.props.entry, { tabs: this.resolve(tabsToken), app: this.resolve(appToken), newTab: true });
+  }
+}

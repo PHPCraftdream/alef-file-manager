@@ -1,36 +1,45 @@
-import { useTranslation } from 'react-i18next';
-import { formatSize } from '../../logic/format';
-import type { Transfer } from '../state/useClipboard';
+import { formatSize } from '#src/logic/view/format/formatSize.ts';
+import { summarize } from '#src/logic/view/format/summarize.ts';
+import { folderToken } from '#src/stores/folder/folderToken.ts';
+import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
+import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { TransferBar } from './TransferBar.tsx';
 
-interface Props {
-  count: number;
-  selection: { count: number; files: number; size: number };
-  reading: boolean;
-  watching: boolean;
-  transfer: Transfer | null;
-  onCancel: () => void;
-}
+/** How many entries there are and what is selected. */
+export class StatusBar extends AppComponent {
+  /** Draws the bar. */
+  render() {
+    const folder = this.useCarburetor(this.resolve(folderToken));
+    const tabs = this.useCarburetor(this.resolve(tabsToken));
+    const tab = tabs.tabs[tabs.active];
+    const current = folder.path === tab?.history.current.path;
+    const rows = folder.status === 'error' ? [] : folder.listing.rows;
+    return (
+      <footer className="status-bar">
+        <output className="status-group">
+          <span className="status-text">{this.translate('items', { count: rows.length })}</span>
+          {current && tab && this.renderSelection(summarize(rows, tab.selection.selected))}
+          {(!current || folder.status === 'reading') && this.renderWord('loading')}
+          {!folder.watching && this.renderWord('noWatch')}
+        </output>
+        <TransferBar />
+      </footer>
+    );
+  }
 
-export default function StatusBar({ count, selection, reading, watching, transfer, onCancel }: Props) {
-  const { t } = useTranslation();
-  return (
-    <footer className="flex shrink-0 justify-between gap-4 border-t border-[#294455] bg-[#172d3c] px-3 py-1 text-xs text-[#a3bac9]">
-      <output className="flex gap-4">
-        <span>{t('items', { count })}</span>
-        {selection.count > 0 && <span>{t('selected', { count: selection.count })}</span>}
-        {selection.files > 0 && <span dir="ltr">{formatSize(selection.size)}</span>}
-        {reading && <span>{t('loading')}</span>}
-        {!watching && <span>{t('noWatch')}</span>}
-      </output>
-      {transfer && (
-        <div className="flex min-w-0 gap-3">
-          <output className="truncate">
-            {t(transfer.operation === 'cut' ? 'moving' : 'copying', { name: transfer.name, index: transfer.index + 1, total: transfer.total })}
-            {transfer.percent !== null && <span dir="ltr"> {transfer.percent}%</span>}
-          </output>
-          <button type="button" className="underline" onClick={onCancel}>{t('cancel')}</button>
-        </div>
-      )}
-    </footer>
-  );
+  /** One remark of the bar. */
+  private renderWord(key: string) {
+    return <span className="status-text">{this.translate(key)}</span>;
+  }
+
+  /** The number of the selected entries and the bytes of the files among them. */
+  private renderSelection({ count, files, size }: { count: number; files: number; size: number }) {
+    if (count === 0) return null;
+    return (
+      <>
+        <span className="status-text">{this.translate('selected', { count })}</span>
+        {files > 0 && <span dir="ltr" className="status-text">{formatSize(size)}</span>}
+      </>
+    );
+  }
 }

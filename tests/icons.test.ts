@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { IconLoader, iconKey, iconTarget, pngUrl } from '../src/logic/icons.ts';
-
-const tick = () => new Promise(resolve => setImmediate(resolve));
+import { setImmediate as tick } from 'node:timers/promises';
+import { IconLoader } from '#src/logic/files/icons/IconLoader.ts';
+import { iconKey } from '#src/logic/files/icons/iconKey.ts';
+import { iconTarget } from '#src/logic/files/icons/iconTarget.ts';
+import { pngUrl } from '#src/logic/files/icons/pngUrl.ts';
 
 test('icons are shared by kind and extension', () => {
   assert.equal(iconKey({ kind: 'dir', name: 'a.txt' }), 'folder');
@@ -18,13 +20,13 @@ test('few requests at a time, busy is retried, unwanted icons are not asked', as
   let busy = true;
   const loader = new IconLoader({
     concurrency: 1,
-    fetch: async key => {
+    fetch: async (key) => {
       asked.push(key);
       if (busy) throw new Error('busy');
       return `url:${key}`;
     },
     isBusy: () => busy,
-    delay: run => retries.push(run),
+    delay: (run) => retries.push(run),
   });
   let ready = 0;
   loader.want('a', () => ready++);

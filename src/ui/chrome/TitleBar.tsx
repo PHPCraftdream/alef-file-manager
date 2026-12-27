@@ -1,54 +1,46 @@
-import type { PointerEvent } from 'react';
-import { useTranslation } from 'react-i18next';
-import { nativeWindow, type WindowState } from '../../native/window';
+import { bind } from '@react-carburetor/core';
+import type { MouseEvent, PointerEvent } from 'react';
+import { nativeWindow } from '#src/native/window.ts';
+import { appToken } from '#src/stores/app/appToken.ts';
+import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { WindowButtons } from './WindowButtons.tsx';
 
-export default function TitleBar({ state, onError }: {
-  state: WindowState | null;
-  onError: (error: unknown) => void;
-}) {
-  const { t } = useTranslation();
-  if (state?.decorated) return null;
+/** The title of a window the system draws no frame for. */
+export class TitleBar extends AppComponent {
+  /** Draws the bar unless the system has its own. */
+  render() {
+    const state = this.useCarburetor(this.resolve(appToken)).window;
+    if (state?.decorated) return null;
+    return (
+      <header className="title-bar" dir="ltr">
+        <button type="button" className="title-drag" aria-label={this.translate('moveWindow')}
+          onPointerDown={this.drag} onDoubleClick={this.toggle} onClick={this.press}>
+          <img src="/logo-32x32.png" alt="" className="title-logo" />
+          <span className="title-text">{state?.title ?? 'Alef File Manager'}</span>
+        </button>
+        <WindowButtons />
+      </header>
+    );
+  }
 
-  const drag = (event: PointerEvent<HTMLButtonElement>) => {
+  /** Moves the window with the pointer. */
+  @bind
+  private drag(event: PointerEvent): void {
     if (event.button !== 0) return;
     event.preventDefault();
-    void nativeWindow.startDrag().catch(onError);
-  };
+    void nativeWindow.startDrag().catch(this.resolve(appToken).fail);
+  }
 
-  return (
-      <header className="flex h-10 shrink-0 items-stretch border-b border-[#294455] bg-[#172d3c]" dir="ltr">
-        <button
-          type="button"
-          aria-label={t('moveWindow')}
-          onPointerDown={drag}
-          onDoubleClick={() => void nativeWindow.toggleMaximize().catch(onError)}
-          onClick={event => {
-            if (event.detail === 0) void nativeWindow.toggleMaximize().catch(onError);
-          }}
-          className="flex min-w-0 flex-1 select-none items-center gap-2 px-4 text-start text-sm text-[#b7cbd7]"
-        >
-          <img src="/logo-32x32.png" alt="" className="h-5 w-5 rounded-sm" />
-          <span className="truncate">{state?.title ?? 'Alef File Manager'}</span>
-        </button>
-        <button type="button" aria-label={t('minimizeWindow')} disabled={!state}
-          onClick={() => void nativeWindow.minimize().catch(onError)}
-          className="flex w-12 items-center justify-center hover:bg-[#294455]">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 11h10" fill="none" stroke="#e8f2f7" /></svg>
-        </button>
-        <button type="button" aria-label={t(state?.maximized ? 'restoreWindow' : 'maximizeWindow')} disabled={!state}
-          onClick={() => void (state?.maximized ? nativeWindow.restore() : nativeWindow.maximize()).catch(onError)}
-          className="flex w-12 items-center justify-center hover:bg-[#294455]">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
-            {state?.maximized
-              ? <><rect x="5" y="3" width="8" height="8" fill="none" stroke="#e8f2f7" /><rect x="3" y="5" width="8" height="8" fill="#172d3c" stroke="#e8f2f7" /></>
-              : <path d="M3 3h10v10H3z" fill="none" stroke="#e8f2f7" />}
-          </svg>
-        </button>
-        <button type="button" aria-label={t('closeWindow')} disabled={!state}
-          onClick={() => void nativeWindow.close().catch(onError)}
-          className="flex w-12 items-center justify-center hover:bg-[#c94242] hover:text-white">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="#e8f2f7" /></svg>
-        </button>
-      </header>
-  );
+  /** Maximizes and restores. */
+  @bind
+  private toggle(): void {
+    void nativeWindow.toggleMaximize().catch(this.resolve(appToken).fail);
+  }
+
+  /** The keyboard presses the title to maximize; the pointer only drags it. */
+  @bind
+  private press(event: MouseEvent): void {
+    if (event.detail === 0) this.toggle();
+  }
+
 }

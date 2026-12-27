@@ -26,6 +26,8 @@ jobs:
         working-directory: alef-file-manager
       - run: npm run typecheck
         working-directory: alef-file-manager
+      # oxlint reserves much address space; the default overcommit heuristic then refuses the fork of carburetor-lint.
+      - run: sudo sysctl -w vm.overcommit_memory=1
       - run: npm run lint
         working-directory: alef-file-manager
       - run: npm test

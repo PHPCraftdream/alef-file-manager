@@ -1,0 +1,55 @@
+@utility tone-surface-page {
+  @apply bg-surface-page text-neutral-ink border-neutral-edge;
+}
+
+@utility tone-surface-raised {
+  @apply bg-surface-raised text-neutral-ink border-neutral-edge;
+}
+
+@utility tone-neutral-solid {
+  @apply bg-neutral-fill text-neutral-on-fill;
+}
+
+@utility tone-neutral-plain {
+  @apply text-neutral-ink focus-visible:outline-neutral-edge;
+}
+
+@utility tone-neutral-subtle {
+  @apply text-neutral-ink-subtle focus-visible:outline-neutral-edge;
+}
+
+@utility tone-control-soft {
+  @apply bg-control-wash hover:bg-control-wash-hover text-control-ink focus-visible:outline-control-edge;
+}
+
+@utility tone-accent-soft {
+  @apply bg-accent-wash text-accent-ink focus-visible:outline-accent-edge;
+}
+
+@utility tone-accent-outline {
+  @apply border-accent-edge text-accent-ink focus-visible:outline-accent-edge;
+}
+
+@utility tone-danger-soft {
+  @apply bg-danger-wash hover:bg-danger-wash-hover text-danger-ink focus-visible:outline-danger-edge;
+}
+
+@utility tone-danger-subtle {
+  @apply text-danger-ink-subtle focus-visible:outline-danger-edge;
+}
+
+@utility tone-quiet-row {
+  @apply bg-quiet-wash hover:bg-quiet-wash-hover text-quiet-ink outline-quiet-edge;
+}
+
+@utility tone-picked-row {
+  @apply bg-picked-wash text-picked-ink outline-picked-edge;
+}
+
+@utility tone-cursor-row {
+  @apply bg-cursor-wash hover:bg-cursor-wash-hover text-cursor-ink outline-cursor-edge;
+}
+
+@utility tone-marked-row {
+  @apply bg-marked-wash text-marked-ink outline-marked-edge;
+}

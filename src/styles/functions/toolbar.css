@@ -1,0 +1,65 @@
+@layer components {
+  .tool-bar {
+    @apply shape-bar layout-row layout-snug layout-fixed tone-surface-raised;
+  }
+
+  .nav-group {
+    @apply layout-row layout-snug layout-fixed tone-neutral-plain;
+  }
+
+  .tool-button {
+    @apply shape-square layout-center layout-fixed focus-ring behavior-click effect-dim tone-control-soft;
+  }
+
+  .line-glyph {
+    @apply layout-fixed tone-neutral-plain;
+  }
+
+  .mirrored-glyph {
+    @apply layout-fixed motion-mirror tone-neutral-plain;
+  }
+
+  .path-trail {
+    @apply shape-fill type-nowrap layout-row layout-grow layout-clip tone-neutral-plain;
+  }
+
+  .crumb-item {
+    @apply layout-row layout-fixed tone-neutral-plain;
+  }
+
+  .crumb-separator {
+    @apply shape-chip tone-neutral-subtle;
+  }
+
+  .crumb-button {
+    @apply shape-chip focus-ring behavior-click tone-control-soft;
+  }
+
+  .crumb-name {
+    @apply layout-block tone-neutral-plain;
+  }
+
+  .path-field {
+    @apply shape-field shape-fill layout-grow focus-ring tone-accent-outline;
+  }
+
+  .text-button {
+    @apply shape-button type-base layout-center layout-fixed focus-ring behavior-click effect-dim tone-control-soft;
+  }
+
+  .view-bar {
+    @apply shape-bar type-small layout-wrap layout-wide layout-fixed tone-surface-raised;
+  }
+
+  .view-group {
+    @apply shape-group layout-row layout-snug tone-neutral-plain;
+  }
+
+  .choice-button {
+    @apply shape-button type-base layout-center layout-fixed focus-ring behavior-click effect-dim tone-control-soft;
+
+    &[aria-pressed='true'] {
+      @apply tone-accent-soft;
+    }
+  }
+}

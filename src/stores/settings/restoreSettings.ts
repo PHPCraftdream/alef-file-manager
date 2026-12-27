@@ -1,0 +1,35 @@
+import type { Settings } from './types.ts';
+
+const VIEWS: readonly unknown[] = ['table', 'list', 'icons'];
+const COLUMNS: readonly unknown[] = ['name', 'size', 'type', 'modified'];
+const LANGUAGES: readonly unknown[] = ['en', 'ru', 'he'];
+
+const THEMES: readonly unknown[] = ['dark', 'light', 'contrast'];
+
+/** Whether the saved value can stand for this setting. */
+function fits(key: keyof Settings, value: unknown, fallback: unknown): boolean {
+  if (key === 'language') return LANGUAGES.includes(value);
+  if (key === 'theme') return THEMES.includes(value);
+  if (key === 'view') return VIEWS.includes(value);
+  if (key === 'sort') {
+    const sort = value as { column?: unknown; descending?: unknown } | null | undefined;
+    return !!sort && COLUMNS.includes(sort.column) && typeof sort.descending === 'boolean';
+  }
+  if (key === 'pinned') return Array.isArray(value) && value.every(isText);
+  if (key === 'sidebarWidth') return typeof value === 'number' && value >= 160 && value <= 480;
+  return typeof value === typeof fallback;
+}
+
+/** Whether the value is a string. */
+function isText(value: unknown): boolean {
+  return typeof value === 'string';
+}
+
+/** The saved settings over the defaults; what does not fit is dropped. */
+export function restoreSettings(saved: Record<string, unknown>, defaults: Settings): Settings {
+  const result: Record<string, unknown> = { ...defaults };
+  for (const key of Object.keys(defaults) as (keyof Settings)[]) {
+    if (fits(key, saved[key], defaults[key])) result[key] = saved[key];
+  }
+  return result as unknown as Settings;
+}

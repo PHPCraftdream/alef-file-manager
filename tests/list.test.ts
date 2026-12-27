@@ -1,14 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatDate, formatSize, summarize } from '../src/logic/format.ts';
-import { anchorScroll, revealScroll, virtualRange } from '../src/logic/list/range.ts';
-import { emptySelection, moveIndex, select, typeAhead } from '../src/logic/list/selection.ts';
+import { formatDate } from '#src/logic/view/format/formatDate.ts';
+import { formatSize } from '#src/logic/view/format/formatSize.ts';
+import { summarize } from '#src/logic/view/format/summarize.ts';
+import { geometryOf } from '#src/logic/view/geometry/geometryOf.ts';
+import { anchorScroll } from '#src/logic/view/scroll/anchorScroll.ts';
+import { revealScroll } from '#src/logic/view/scroll/revealScroll.ts';
+import { virtualRange } from '#src/logic/view/scroll/virtualRange.ts';
+import { moveIndex, type Move } from '#src/logic/view/selection/moveIndex.ts';
+import { select } from '#src/logic/view/selection/select.ts';
+import { Selection } from '#src/logic/view/selection/Selection.ts';
+import { typeAhead } from '#src/logic/view/selection/typeAhead.ts';
 
-const rows = ['a', 'b', 'c', 'd'].map(name => ({ name, path: name }));
-const picked = (selection: { selected: ReadonlySet<string> }) => [...selection.selected].sort();
+const rows = ['a', 'b', 'c', 'd'].map((name) => ({ name, path: name }));
+
+/** The selected paths in order. */
+function picked(selection: Selection): string[] {
+  return [...selection.selected].toSorted();
+}
 
 test('single, toggle and range selection', () => {
-  const one = select(emptySelection, rows, 1, 'single');
+  const one = select(new Selection(), rows, 1, 'single');
   assert.deepEqual(picked(select(one, rows, 3, 'range')), ['b', 'c', 'd']);
   const two = select(one, rows, 3, 'toggle');
   assert.deepEqual(picked(two), ['b', 'd']);
@@ -16,13 +28,19 @@ test('single, toggle and range selection', () => {
   assert.equal(select(one, rows, 2, 'cursor').cursor, 'c');
 });
 
-test('navigation keys stay inside the list', () => {
-  assert.equal(moveIndex('ArrowDown', -1, 4, 2), 0);
-  assert.equal(moveIndex('PageDown', 3, 4, 2), 3);
-  assert.equal(moveIndex('PageUp', 1, 4, 2), 0);
-  assert.equal(moveIndex('End', 0, 4, 2), 3);
-  assert.equal(moveIndex('x', 0, 4, 2), null);
-  assert.equal(moveIndex('Home', 0, 0, 2), null);
+test('navigation keys stay inside the list, sideways too in a grid', () => {
+  const move: Move = { key: 'ArrowDown', index: -1, count: 4, page: 2, columns: 1, rtl: false };
+  assert.equal(moveIndex(move), 0);
+  assert.equal(moveIndex({ ...move, key: 'PageDown', index: 3 }), 3);
+  assert.equal(moveIndex({ ...move, key: 'PageUp', index: 1 }), 0);
+  assert.equal(moveIndex({ ...move, key: 'End', index: 0 }), 3);
+  assert.equal(moveIndex({ ...move, key: 'ArrowRight', index: 0 }), null);
+  assert.equal(moveIndex({ ...move, key: 'Home', count: 0 }), null);
+  const grid = { ...move, columns: 3, count: 10, index: 4 };
+  assert.equal(moveIndex(grid), 7);
+  assert.equal(moveIndex({ ...grid, key: 'ArrowRight' }), 5);
+  assert.equal(moveIndex({ ...grid, key: 'ArrowRight', rtl: true }), 3);
+  assert.equal(moveIndex({ ...grid, index: -1 }), 0);
 });
 
 test('typing jumps to a name, a repeated letter cycles', () => {
@@ -34,16 +52,24 @@ test('typing jumps to a name, a repeated letter cycles', () => {
 });
 
 test('only the rows in view are rendered, of 100 000 too', () => {
-  assert.deepEqual(virtualRange(0, 280, 28, 100_000, 2), { first: 0, end: 12 });
-  assert.deepEqual(virtualRange(2_800_000, 280, 28, 100_000, 2), { first: 99_988, end: 100_000 });
-  assert.equal(revealScroll(20, 0, 280, 28), 308);
-  assert.equal(revealScroll(0, 100, 280, 28), 0);
+  const view = { scrollTop: 0, height: 280, rowHeight: 28, count: 100_000 };
+  assert.deepEqual(virtualRange(view, 2), { first: 0, end: 12 });
+  assert.deepEqual(virtualRange({ ...view, scrollTop: 2_800_000 }, 2), { first: 99_988, end: 100_000 });
+  assert.equal(revealScroll(20, view), 308);
+  assert.equal(revealScroll(0, { ...view, scrollTop: 100 }), 0);
 });
 
-test('an update keeps the first visible row in place', () => {
+test('an update keeps the first visible entry in place', () => {
   const after = [{ path: 'new' }, ...rows];
-  assert.equal(anchorScroll(rows, after, 30, 28), 58);
-  assert.equal(anchorScroll(rows, after, 0, 28), 0);
+  assert.equal(anchorScroll(rows, after, { scrollTop: 30, rowHeight: 28, columns: 1 }), 58);
+  assert.equal(anchorScroll(rows, after, { scrollTop: 0, rowHeight: 28, columns: 1 }), 0);
+  assert.equal(anchorScroll(rows, after, { scrollTop: 30, rowHeight: 28, columns: 2 }), 30);
+});
+
+test('a view decides how many entries stand in a row', () => {
+  assert.equal(geometryOf('table', 1000).columns, 1);
+  assert.equal(geometryOf('list', 1000).columns, 4);
+  assert.equal(geometryOf('icons', 100).columns, 1);
 });
 
 test('sizes, dates and the selection summary', () => {

@@ -1,0 +1,69 @@
+@layer components {
+  .side-panel {
+    @apply shape-side shape-fill layout-column layout-fixed tone-surface-raised;
+  }
+
+  .side-header {
+    @apply layout-row layout-between layout-fixed tone-neutral-plain;
+  }
+
+  .side-title {
+    @apply shape-cell type-small type-cut layout-clip tone-neutral-subtle;
+  }
+
+  .settings-panel {
+    @apply shape-bar type-small layout-column layout-snug layout-fixed tone-surface-raised;
+  }
+
+  .side-scroll {
+    @apply shape-fill layout-grow layout-scroll tone-neutral-plain;
+  }
+
+  .tree-section {
+    @apply shape-section tone-surface-raised;
+  }
+
+  .section-title {
+    @apply shape-cell type-small tone-neutral-subtle;
+  }
+
+  .tree-list {
+    @apply layout-column tone-neutral-plain;
+  }
+
+  .tree-item {
+    @apply layout-block tone-neutral-plain;
+  }
+
+  .tree-row {
+    @apply shape-item layout-row layout-snug tone-quiet-row;
+
+    &[data-active='true'] {
+      @apply tone-picked-row;
+    }
+  }
+
+  .tree-toggle {
+    @apply shape-toggle layout-center layout-fixed focus-ring behavior-click tone-control-soft;
+  }
+
+  .tree-link {
+    @apply shape-top shape-fill type-start layout-grow layout-clip focus-ring behavior-click tone-neutral-plain;
+  }
+
+  .tree-label {
+    @apply type-cut layout-block layout-clip tone-neutral-plain;
+  }
+
+  .tree-detail {
+    @apply type-small type-cut layout-block layout-clip tone-neutral-subtle;
+  }
+
+  .tree-unpin {
+    @apply shape-toggle layout-center layout-fixed focus-ring behavior-click tone-control-soft;
+  }
+
+  .panel-resizer {
+    @apply shape-edge layout-fixed focus-ring behavior-resize tone-control-soft;
+  }
+}
