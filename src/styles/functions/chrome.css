@@ -76,4 +76,68 @@
   .language-bar {
     @apply shape-choices type-small layout-wrap layout-snug layout-fixed tone-surface-page;
   }
+
+  .menu-scrim {
+    @apply layout-screen behavior-still tone-neutral-plain;
+  }
+
+  .menu-box {
+    @apply shape-menu layout-popup effect-float tone-surface-overlay;
+  }
+
+  .menu-head {
+    @apply layout-column tone-neutral-plain;
+  }
+
+  .menu-part {
+    @apply shape-rule layout-column tone-surface-overlay;
+  }
+
+  .menu-item {
+    @apply shape-button type-base type-start focus-ring behavior-click effect-dim tone-control-soft;
+  }
+
+  .dialog-layer {
+    @apply layout-modal tone-frame-soft;
+  }
+
+  .dialog-box {
+    @apply shape-dialog layout-column layout-gap effect-float tone-surface-overlay;
+  }
+
+  .dialog-title {
+    @apply type-title type-cut layout-clip tone-neutral-plain;
+  }
+
+  .dialog-note {
+    @apply type-small type-cut layout-block layout-clip tone-neutral-subtle;
+  }
+
+  .dialog-field {
+    @apply shape-field focus-ring tone-accent-outline;
+  }
+
+  .dialog-actions {
+    @apply shape-actions layout-end tone-neutral-plain;
+  }
+
+  .main-button {
+    @apply shape-button type-base layout-center focus-ring behavior-click effect-dim tone-accent-soft;
+  }
+
+  .fact-list {
+    @apply layout-column layout-snug tone-neutral-plain;
+  }
+
+  .fact-row {
+    @apply layout-row layout-between layout-wide tone-neutral-plain;
+  }
+
+  .fact-name {
+    @apply type-small tone-neutral-subtle;
+  }
+
+  .fact-value {
+    @apply type-small type-end tone-neutral-plain;
+  }
 }

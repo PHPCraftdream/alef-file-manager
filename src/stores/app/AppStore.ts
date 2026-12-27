@@ -1,6 +1,6 @@
 import { Carburetor, bind } from '@react-carburetor/core';
 import { nativeWindow, type Unlisten, type WindowState } from '#src/native/window.ts';
-import type { AppState, Notice } from './types.ts';
+import type { AppState, Dialog, FolderMenu, Notice } from './types.ts';
 
 /** Takes the state of the window. */
 function frame(draft: AppState, state: WindowState): void {
@@ -22,6 +22,12 @@ function type(draft: AppState, editing: number | null): void {
   draft.editing = editing;
 }
 
+/** Shows one thing over the application: a menu, a dialog or neither. */
+function cover(draft: AppState, menu: FolderMenu | null, dialog: Dialog | null): void {
+  draft.menu = menu;
+  draft.dialog = dialog;
+}
+
 /** Opens or closes the settings of the tree. */
 function configure(draft: AppState, configuring: boolean): void {
   draft.configuring = configuring;
@@ -31,7 +37,7 @@ function configure(draft: AppState, configuring: boolean): void {
 export class AppStore extends Carburetor<AppState> {
   /** Starts quiet. */
   constructor() {
-    super({ window: null, error: '', notice: null, editing: null, configuring: false });
+    super({ window: null, error: '', notice: null, editing: null, configuring: false, menu: null, dialog: null });
   }
 
   /** Shows a failure. */
@@ -60,6 +66,22 @@ export class AppStore extends Carburetor<AppState> {
   @bind
   endEdit(): void {
     this.update(type, null);
+  }
+
+  /** Opens the menu of a folder. */
+  openMenu(menu: FolderMenu): void {
+    this.update(cover, menu, null);
+  }
+
+  /** Opens a dialog in place of the menu. */
+  openDialog(dialog: Dialog): void {
+    this.update(cover, null, dialog);
+  }
+
+  /** Takes away the menu and the dialog. */
+  @bind
+  uncover(): void {
+    this.update(cover, null, null);
   }
 
   /** Opens or closes the settings of the tree. */

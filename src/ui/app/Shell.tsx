@@ -1,5 +1,6 @@
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { Notices } from '#src/ui/chrome/Notices.tsx';
+import { Overlays } from '#src/ui/chrome/overlay/Overlays.tsx';
 import { StatusBar } from '#src/ui/chrome/StatusBar.tsx';
 import { TitleBar } from '#src/ui/chrome/TitleBar.tsx';
 import { Sidebar } from '#src/ui/tree/Sidebar.tsx';
@@ -19,6 +20,7 @@ export class Shell extends AppComponent {
             <Content />
           </div>
           <StatusBar />
+          <Overlays />
         </div>
       </div>
     );

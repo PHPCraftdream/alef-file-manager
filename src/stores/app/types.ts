@@ -5,7 +5,23 @@ export interface Notice {
   code: string;
 }
 
+/** A menu of the actions on a folder of the path, opened at the pointer. */
+export interface FolderMenu {
+  x: number;
+  y: number;
+  path: string;
+  /** The pane the menu was opened in. */
+  pane: number;
+}
+
+/** A window of its own over the application. */
+export type Dialog =
+  | { kind: 'newFolder'; parent: string; pane: number; open: boolean }
+  | { kind: 'properties'; path: string };
+
 export interface AppState {
+  menu: FolderMenu | null;
+  dialog: Dialog | null;
   window: WindowState | null;
   /** A failure of the application itself. */
   error: string;

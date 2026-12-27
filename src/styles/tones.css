@@ -6,6 +6,14 @@
   @apply bg-surface-sunken text-neutral-ink border-neutral-edge;
 }
 
+@utility tone-surface-overlay {
+  @apply bg-surface-overlay text-neutral-ink border-neutral-edge;
+}
+
+@utility tone-frame-soft {
+  @apply bg-frame-wash text-frame-ink;
+}
+
 @utility tone-surface-raised {
   @apply bg-surface-raised text-neutral-ink border-neutral-edge;
 }

@@ -9,6 +9,8 @@ import { goForward } from '#src/logic/nav/history/goForward.ts';
 import { startHistory } from '#src/logic/nav/history/startHistory.ts';
 import { visit } from '#src/logic/nav/history/visit.ts';
 import { commandOf } from '#src/logic/nav/shortcuts/commandOf.ts';
+import { toUnixPath } from '#src/logic/files/paths/os/toUnixPath.ts';
+import { toWindowsPath } from '#src/logic/files/paths/os/toWindowsPath.ts';
 
 const keys = { key: '', code: '', altKey: false, ctrlKey: false, metaKey: false, shiftKey: false };
 
@@ -56,4 +58,10 @@ test('keys stand for commands, a text field keeps its own', () => {
 test('F3 splits the tab and F6 goes to the other pane', () => {
   assert.deepEqual(commandOf({ ...keys, key: 'F3' }, false), { name: 'split' });
   assert.deepEqual(commandOf({ ...keys, key: 'F6' }, true), { name: 'otherPane' });
+});
+
+test('a path is written with the separators that are asked for', () => {
+  assert.equal(toUnixPath('D:\\dev\\a b'), 'D:/dev/a b');
+  assert.equal(toUnixPath('\\\\server\\share'), '//server/share');
+  assert.equal(toWindowsPath('D:/dev/a'), 'D:\\dev\\a');
 });
