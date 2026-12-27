@@ -76,6 +76,7 @@ npm run lint
 npm test
 npm run package          # сборка и пакет alef-file-manager.alef
 npm start                # то же и запуск пакета установленным runtime
+npm run debug            # то же, а права без решения выдаются без окна (--grant allow)
 ```
 
 Приложение распространяется и запускается пакетом `alef-file-manager.alef`, как apk. `npm start` берёт runtime из

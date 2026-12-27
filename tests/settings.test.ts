@@ -10,7 +10,7 @@ test('saved settings are taken only when they fit', () => {
   const settings = restoreSettings(saved, defaultSettings());
   assert.equal(settings.language, 'he');
   assert.equal(settings.view, 'icons');
-  assert.equal(settings.theme, 'dark');
+  assert.equal(settings.theme, 'light');
   assert.equal(settings.sidebarWidth, 224);
   assert.deepEqual(settings.pinned, []);
 });

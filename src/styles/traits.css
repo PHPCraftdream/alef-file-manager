@@ -226,8 +226,9 @@
   @apply absolute inset-x-2 top-0;
 }
 
+/* The outer 8 px of the window resize it, so the bar stands clear of them. */
 @utility layout-rail {
-  @apply absolute inset-y-0 end-0;
+  @apply absolute inset-y-0 end-2;
 }
 
 @utility layout-slider {
