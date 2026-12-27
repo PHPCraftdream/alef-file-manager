@@ -16,7 +16,7 @@ external: {
     load: {
         scripts: []
         styles: []
-        images: [ "data:" ]
+        images: [ data: ]
         fonts: []
         media: []
         frames: []
