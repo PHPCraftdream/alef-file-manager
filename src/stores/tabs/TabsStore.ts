@@ -81,6 +81,14 @@ function divide(draft: TabsState): void {
   }
 }
 
+/** Shows the folder in the pane beside `from`, splitting the tab when it has one pane. */
+function beside(draft: TabsState, from: number, path: string): void {
+  const tab = draft.tabs[draft.active];
+  const other = tab.panes.length === 1 ? 1 : 1 - from;
+  tab.panes[other] = newPane(path, tab.panes[from]);
+  tab.focus = other;
+}
+
 /** The open tabs; each shows one or two folders with their history, selection and look. */
 export class TabsStore extends Carburetor<TabsState> {
   /** Starts without tabs: the first folder is asked from the system. */
@@ -102,6 +110,11 @@ export class TabsStore extends Carburetor<TabsState> {
   focus(index: number): void {
     const tab = this.data.tabs[this.data.active];
     if (tab && tab.focus !== index && index >= 0 && index < tab.panes.length) this.update(point, index);
+  }
+
+  /** Opens the folder in the other pane of the shown tab. */
+  openBeside(from: number, path: string): void {
+    if (this.current()) this.update(beside, from, path);
   }
 
   /** Splits the shown tab in two, or makes it one again. */

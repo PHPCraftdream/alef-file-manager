@@ -1,7 +1,7 @@
 import { appToken } from '#src/stores/app/appToken.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
-import { LanguageSwitch } from '#src/ui/chrome/LanguageSwitch.tsx';
-import { ThemeSwitch } from '#src/ui/chrome/ThemeSwitch.tsx';
+import { LanguageSwitch } from '#src/ui/chrome/switches/LanguageSwitch.tsx';
+import { ThemeSwitch } from '#src/ui/chrome/switches/ThemeSwitch.tsx';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { IconButton } from '#src/ui/common/IconButton.tsx';
 import { Resizer } from './Resizer.tsx';

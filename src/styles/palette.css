@@ -2,6 +2,7 @@
   --palette-clear: #00000000;
   --palette-white: #ffffff;
   --palette-black: #000000;
+  --palette-shade: #00000059;
   --palette-night-950: #0a151d;
   --palette-night-900: #11202b;
   --palette-night-800: #172d3c;
@@ -36,6 +37,9 @@
   --color-*: initial;
   --color-surface-page: var(--palette-night-900);
   --color-surface-sunken: var(--palette-night-950);
+  --color-surface-overlay: var(--palette-night-800);
+  --color-frame-wash: var(--palette-shade);
+  --color-frame-ink: var(--palette-mist-100);
   --color-accent-fill: var(--palette-sky-300);
   --color-accent-on-fill: var(--palette-night-900);
   --color-surface-raised: var(--palette-night-800);
@@ -77,6 +81,9 @@
 [data-theme='light'] {
   --color-surface-page: var(--palette-white);
   --color-surface-sunken: var(--palette-paper-200);
+  --color-surface-overlay: var(--palette-white);
+  --color-frame-wash: var(--palette-shade);
+  --color-frame-ink: var(--palette-slate-900);
   --color-accent-fill: var(--palette-foam-700);
   --color-accent-on-fill: var(--palette-white);
   --color-surface-raised: var(--palette-paper-50);
@@ -118,6 +125,9 @@
 [data-theme='contrast'] {
   --color-surface-page: var(--palette-black);
   --color-surface-sunken: var(--palette-black);
+  --color-surface-overlay: var(--palette-black);
+  --color-frame-wash: var(--palette-shade);
+  --color-frame-ink: var(--palette-white);
   --color-accent-fill: var(--palette-sun-300);
   --color-accent-on-fill: var(--palette-black);
   --color-surface-raised: var(--palette-black);

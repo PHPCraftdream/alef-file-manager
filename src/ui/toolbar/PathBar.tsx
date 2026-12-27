@@ -26,10 +26,28 @@ export class PathBar extends AppComponent<{ pane: number }> {
       <>
         <nav ref={this.trail} aria-label={this.translate('location')} dir="ltr" className="path-trail"
           data-panes={panes}>
-          {crumbs(path).map(renderCrumb)}
+          {crumbs(path).map(this.renderCrumb)}
         </nav>
         <IconButton icon="pencil" label={this.translate('editPath')} onClick={this.edit} />
       </>
+    );
+  }
+
+  /**
+   * A click beside the folders of the trail types over the path. The pencil does the same from the
+   * keyboard, so the trail takes the pointer only and listens to the element itself.
+   */
+  @bind
+  private typeOver(event: Event): void {
+    if (!(event.target as Element).closest('button')) this.edit();
+  }
+
+  /** One folder of the trail. */
+  @bind
+  private renderCrumb({ name, path }: Crumb, index: number, all: readonly Crumb[]) {
+    return (
+      <CrumbButton key={path} name={name} path={path} pane={this.props.pane} first={index === 0}
+        last={index === all.length - 1} />
     );
   }
 
@@ -58,15 +76,13 @@ export class PathBar extends AppComponent<{ pane: number }> {
     this.scrollToEnd();
   }
 
-  /** Scrolls the trail to the shown folder. */
+  /** Scrolls the trail to the shown folder and takes its clicks. */
   @bind
   private scrollToEnd(): void {
     const element = this.trail.current;
-    if (element) element.scrollLeft = element.scrollWidth;
+    if (!element) return;
+    // The field replaces the trail, so a new element may stand here; adding twice does nothing.
+    element.addEventListener('click', this.typeOver);
+    element.scrollLeft = element.scrollWidth;
   }
-}
-
-/** One folder of the trail. */
-function renderCrumb({ name, path }: Crumb, index: number, all: readonly Crumb[]) {
-  return <CrumbButton key={path} name={name} path={path} first={index === 0} last={index === all.length - 1} />;
 }

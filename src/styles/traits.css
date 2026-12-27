@@ -10,6 +10,22 @@
   @apply min-w-0 border-s;
 }
 
+@utility shape-menu {
+  @apply w-64 p-1 rounded-lg border;
+}
+
+@utility shape-rule {
+  @apply mt-1 pt-1 border-t;
+}
+
+@utility shape-dialog {
+  @apply w-96 p-4 rounded-xl border;
+}
+
+@utility shape-actions {
+  @apply mt-3;
+}
+
 @utility shape-choices {
   @apply mt-2 p-1 rounded-lg border;
 }
@@ -235,6 +251,22 @@
   @apply absolute end-0.5;
 }
 
+@utility layout-screen {
+  @apply fixed inset-0 z-40;
+}
+
+@utility layout-popup {
+  @apply fixed z-50 flex flex-col;
+}
+
+@utility layout-modal {
+  @apply fixed inset-0 z-50 flex items-center justify-center;
+}
+
+@utility layout-end {
+  @apply flex justify-end gap-2;
+}
+
 @utility layout-anchor {
   @apply relative;
 }
@@ -279,6 +311,10 @@
   @apply text-end;
 }
 
+@utility type-title {
+  @apply text-base font-semibold;
+}
+
 @utility type-center {
   @apply text-center;
 }
@@ -294,6 +330,10 @@
 /* The list always has the focus: its cursor row shows where the keys go. */
 @utility focus-quiet {
   @apply outline-none;
+}
+
+@utility effect-float {
+  @apply shadow-xl;
 }
 
 @utility focus-ring {

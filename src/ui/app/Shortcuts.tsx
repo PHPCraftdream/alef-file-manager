@@ -51,6 +51,13 @@ export class Shortcuts extends AppComponent {
   /** Runs the command of a key press. */
   @bind
   private press(event: KeyboardEvent): void {
+    const app = this.resolve(appToken);
+    const { menu, dialog } = app.getData();
+    if (menu || dialog) {
+      // What is on top takes the keys; Escape closes it.
+      if (event.key === 'Escape') app.uncover();
+      return;
+    }
     const command = commandOf(event, event.target instanceof HTMLInputElement);
     if (!command) return;
     event.preventDefault();
