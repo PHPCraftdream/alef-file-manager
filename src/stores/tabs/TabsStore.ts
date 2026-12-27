@@ -8,8 +8,10 @@ import { visit } from '#src/logic/nav/history/visit.ts';
 import type { History } from '#src/logic/nav/history/types.ts';
 import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import { Selection } from '#src/logic/view/selection/Selection.ts';
+import { newPane } from './newPane.ts';
 import { newTab } from './newTab.ts';
-import type { Look, Tab, TabsState } from './types.ts';
+import { paneOf } from './paneOf.ts';
+import type { Look, Pane, Tab, TabsState } from './types.ts';
 
 /** Puts a new tab after the active one. */
 function insert(draft: TabsState, tab: Tab, activate: boolean): void {
@@ -32,39 +34,80 @@ function show(draft: TabsState, id: string): void {
   draft.active = id;
 }
 
-/** Moves the active tab through its history. */
-function travel(draft: TabsState, history: History): void {
+/** The pane of the active tab that takes the commands. */
+function focused(draft: TabsState): Pane {
   const tab = draft.tabs[draft.active];
+  return tab.panes[tab.focus];
+}
+
+/** Moves the focused pane through its history. */
+function travel(draft: TabsState, history: History): void {
+  const pane = focused(draft);
   const { focus } = history.current;
-  tab.history = history;
-  tab.selection = new Selection(new Set(focus === null ? [] : [focus]), focus);
+  pane.history = history;
+  pane.selection = new Selection(new Set(focus === null ? [] : [focus]), focus);
 }
 
-/** Replaces the selection of the active tab. */
+/** Replaces the selection of the focused pane. */
 function mark(draft: TabsState, selection: Selection): void {
-  draft.tabs[draft.active].selection = selection;
+  focused(draft).selection = selection;
 }
 
-/** Replaces the order of the active tab. */
+/** Replaces the order of the focused pane. */
 function order(draft: TabsState, sort: Sort): void {
-  draft.tabs[draft.active].sort = sort;
+  focused(draft).sort = sort;
 }
 
-/** Replaces the view of the active tab. */
+/** Replaces the view of the focused pane. */
 function look(draft: TabsState, view: ViewKind): void {
-  draft.tabs[draft.active].view = view;
+  focused(draft).view = view;
 }
 
-/** The open folders, each with its history, selection and look. */
+/** Gives the commands to another pane of the active tab. */
+function point(draft: TabsState, index: number): void {
+  draft.tabs[draft.active].focus = index;
+}
+
+/** Puts a second pane on the same folder next to the only one, or leaves the focused one alone. */
+function divide(draft: TabsState): void {
+  const tab = draft.tabs[draft.active];
+  if (tab.panes.length === 1) {
+    const [only] = tab.panes;
+    tab.panes.push(newPane(only.history.current.path, only));
+    tab.focus = 1;
+  } else {
+    tab.panes = [tab.panes[tab.focus]];
+    tab.focus = 0;
+  }
+}
+
+/** The open tabs; each shows one or two folders with their history, selection and look. */
 export class TabsStore extends Carburetor<TabsState> {
   /** Starts without tabs: the first folder is asked from the system. */
   constructor() {
     super({ order: [], active: '', tabs: {}, serial: 0 });
   }
 
-  /** The shown tab as it is now; `undefined` before the first one opens. */
-  current(): Tab | undefined {
-    return this.data.tabs[this.data.active];
+  /** The pane that takes the commands; `undefined` before the first tab opens. */
+  current(): Pane | undefined {
+    return paneOf(this.data) as Pane | undefined;
+  }
+
+  /** The number of the pane that takes the commands. */
+  focused(): number {
+    return this.data.tabs[this.data.active]?.focus ?? 0;
+  }
+
+  /** Gives the commands to the pane. */
+  focus(index: number): void {
+    const tab = this.data.tabs[this.data.active];
+    if (tab && tab.focus !== index && index >= 0 && index < tab.panes.length) this.update(point, index);
+  }
+
+  /** Splits the shown tab in two, or makes it one again. */
+  @bind
+  split(): void {
+    if (this.current()) this.update(divide);
   }
 
   /** Opens a folder in a new tab. */
@@ -95,10 +138,10 @@ export class TabsStore extends Carburetor<TabsState> {
 
   /** Changes the history of the shown tab; `change` gets the cursor that is left. */
   navigate(change: (history: History, leaving: string | null) => History): void {
-    const tab = this.current();
-    if (!tab) return;
-    const next = change(tab.history, tab.selection.cursor);
-    if (next !== tab.history) this.update(travel, next);
+    const pane = this.current();
+    if (!pane) return;
+    const next = change(pane.history, pane.selection.cursor);
+    if (next !== pane.history) this.update(travel, next);
   }
 
   /** Shows a folder in the shown tab. */
@@ -128,15 +171,15 @@ export class TabsStore extends Carburetor<TabsState> {
 
   /** Changes what is selected in the shown tab. */
   select(change: (selection: Selection) => Selection): void {
-    const tab = this.current();
-    if (tab) this.update(mark, change(tab.selection));
+    const pane = this.current();
+    if (pane) this.update(mark, change(pane.selection));
   }
 
   /** Orders by the column; the same column turns around. */
   sortBy(column: SortColumn): Sort | undefined {
-    const tab = this.current();
-    if (!tab) return undefined;
-    const sort = nextSort(tab.sort, column);
+    const pane = this.current();
+    if (!pane) return undefined;
+    const sort = nextSort(pane.sort, column);
     this.update(order, sort);
     return sort;
   }

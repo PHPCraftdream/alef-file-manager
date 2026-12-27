@@ -52,6 +52,8 @@ export default {
   tabs: 'לשוניות',
   newTab: 'לשונית חדשה',
   closeTab: 'סגירת הלשונית',
+  split: 'פיצול הלשונית (F3)',
+  unsplit: 'חלונית אחת (F3)',
   view: 'תצוגה',
   viewTable: 'טבלה',
   viewList: 'רשימה',

@@ -1,7 +1,8 @@
 import { bind } from '@react-carburetor/core';
 import { parentOf } from '#src/logic/files/paths/parentOf.ts';
-import { folderToken } from '#src/stores/folder/folderToken.ts';
+import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import { placesToken } from '#src/stores/places/placesToken.ts';
+import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 
@@ -13,13 +14,12 @@ const MESSAGES: Record<string, string> = {
 };
 
 /** Why the folder cannot be read and where to go instead. */
-export class ErrorPanel extends AppComponent<{ code: string }> {
+export class ErrorPanel extends AppComponent<{ code: string; pane: number }> {
   /** Draws the reason and the ways out. */
   render() {
     const { code } = this.props;
     const store = this.resolve(tabsToken);
-    const { tabs, active } = this.useCarburetor(store);
-    const history = tabs[active]?.history;
+    const history = paneOf(this.useCarburetor(store), this.props.pane)?.history;
     const top = !history || parentOf(history.current.path) === null;
     return (
       <div className="error-panel">
@@ -32,7 +32,7 @@ export class ErrorPanel extends AppComponent<{ code: string }> {
             {this.translate('up')}
           </button>
           <button type="button" className="action-button" onClick={this.home}>{this.translate('home')}</button>
-          <button type="button" className="action-button" onClick={this.resolve(folderToken).refresh}>
+          <button type="button" className="action-button" onClick={this.resolve(folderTokens[this.props.pane]).refresh}>
             {this.translate('retry')}
           </button>
         </div>

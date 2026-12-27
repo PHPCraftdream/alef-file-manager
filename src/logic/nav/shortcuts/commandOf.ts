@@ -31,6 +31,8 @@ function controlCommand({ key, code, shiftKey }: KeyPress, typing: boolean): Com
 /** The command a key press stands for; `typing` says that a text field has the focus. */
 export function commandOf(press: KeyPress, typing: boolean): Command | null {
   if (press.altKey) return ALT[press.key] ?? null;
+  if (press.key === 'F3') return { name: 'split' };
+  if (press.key === 'F6') return { name: 'otherPane' };
   if (press.key === 'F5') return { name: 'refresh' };
   if (press.ctrlKey || press.metaKey) return controlCommand(press, typing);
   return press.key === 'Backspace' && !typing ? { name: 'up' } : null;

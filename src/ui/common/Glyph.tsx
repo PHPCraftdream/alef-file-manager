@@ -12,6 +12,7 @@ const PATHS = {
   restore: 'M5 3h8v8h-2M3 5h8v8H3z',
   close: 'm4 4 8 8m0-8-8 8',
   plus: 'M8 3v10M3 8h10',
+  split: 'M2 3h12v10H2zM8 3v10',
   open: 'M4 6l4 4 4-4',
   closed: 'M6 4l4 4-4 4',
   gear: 'M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15M3 3l1.8 1.8M11.2 11.2 13 13M13 3l-1.8 1.8M4.8 11.2 3 13',

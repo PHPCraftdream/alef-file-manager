@@ -52,3 +52,8 @@ test('keys stand for commands, a text field keeps its own', () => {
   assert.equal(commandOf({ ...keys, ctrlKey: true, code: 'KeyC' }, true), null);
   assert.equal(commandOf({ ...keys, key: 'Backspace' }, true), null);
 });
+
+test('F3 splits the tab and F6 goes to the other pane', () => {
+  assert.deepEqual(commandOf({ ...keys, key: 'F3' }, false), { name: 'split' });
+  assert.deepEqual(commandOf({ ...keys, key: 'F6' }, true), { name: 'otherPane' });
+});

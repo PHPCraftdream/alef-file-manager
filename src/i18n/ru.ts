@@ -53,6 +53,8 @@ export default {
   tabs: 'Вкладки',
   newTab: 'Новая вкладка',
   closeTab: 'Закрыть вкладку',
+  split: 'Разделить вкладку (F3)',
+  unsplit: 'Одна панель (F3)',
   view: 'Вид',
   viewTable: 'Таблица',
   viewList: 'Список',

@@ -1,6 +1,7 @@
 export type Command =
   | { name: 'back' | 'forward' | 'up' | 'refresh' | 'copy' | 'cut' | 'paste' | 'editPath' }
   | { name: 'newTab' | 'closeTab' | 'nextTab' | 'previousTab' | 'toggleSidebar' | 'toggleHidden' }
+  | { name: 'split' | 'otherPane' }
   | { name: 'tab'; index: number };
 
 export interface KeyPress {

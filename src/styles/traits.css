@@ -6,6 +6,10 @@
   @apply min-h-0 min-w-0;
 }
 
+@utility shape-pane {
+  @apply min-w-0 border-t-2 border-s;
+}
+
 @utility shape-full {
   @apply max-w-full;
 }

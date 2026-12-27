@@ -1,6 +1,7 @@
 import { createRef, type ReactNode } from 'react';
 import { crumbs, type Crumb } from '#src/logic/files/paths/crumbs.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
+import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { CrumbButton } from './CrumbButton.tsx';
@@ -14,8 +15,7 @@ export class PathBar extends AppComponent {
   render(): ReactNode {
     const app = this.resolve(appToken);
     const { editing } = this.useCarburetor(app);
-    const { tabs, active } = this.useCarburetor(this.resolve(tabsToken));
-    const path = tabs[active]?.history.current.path ?? '';
+    const path = paneOf(this.useCarburetor(this.resolve(tabsToken)))?.history.current.path ?? '';
     if (editing) return <PathField path={path} />;
     return (
       <>

@@ -51,6 +51,8 @@ export default {
   tabs: 'Tabs',
   newTab: 'New tab',
   closeTab: 'Close tab',
+  split: 'Split the tab (F3)',
+  unsplit: 'One pane (F3)',
   view: 'View',
   viewTable: 'Table',
   viewList: 'List',

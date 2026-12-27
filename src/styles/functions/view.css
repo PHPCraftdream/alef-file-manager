@@ -1,6 +1,19 @@
 @layer components {
   .view-area {
-    @apply shape-fill layout-column layout-grow layout-anchor tone-neutral-plain;
+    @apply shape-fill layout-strip layout-grow tone-neutral-plain;
+  }
+
+  /* One folder of a tab; in a split tab the line on top marks the one that takes the commands. */
+  .pane-box {
+    @apply shape-pane layout-column layout-grow layout-anchor layout-clip tone-surface-page;
+
+    &[data-focus='true'] {
+      @apply tone-accent-outline;
+    }
+  }
+
+  .pane-title {
+    @apply type-cut layout-clip tone-neutral-subtle;
   }
 
   .view-panel {
