@@ -1,22 +1,27 @@
 @layer components {
   .tab-bar {
-    @apply shape-bar layout-row layout-snug layout-fixed tone-surface-raised;
+    @apply shape-fill layout-tabs layout-snug tone-surface-sunken;
   }
 
   .tab-strip {
-    @apply shape-fill layout-row layout-snug layout-grow layout-clip tone-neutral-plain;
+    @apply shape-fill layout-tabs layout-snug layout-clip tone-neutral-plain;
   }
 
+  /* Every tab is outlined, so it reads as a tab even when it is the only one. */
   .tab-item {
-    @apply shape-tab layout-row tone-neutral-subtle;
+    @apply shape-tab layout-row layout-snug layout-anchor tone-surface-sunken;
 
     &[data-active='true'] {
-      @apply tone-surface-page;
+      @apply tone-surface-raised;
     }
   }
 
+  .tab-mark {
+    @apply shape-mark layout-crest tone-accent-solid;
+  }
+
   .tab-title {
-    @apply shape-button shape-fill layout-row layout-grow focus-ring behavior-click tone-control-soft;
+    @apply shape-segment shape-fill layout-row layout-grow focus-ring behavior-click tone-control-soft;
   }
 
   .tab-name {

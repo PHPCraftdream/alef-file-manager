@@ -5,6 +5,7 @@ import { formatSize } from '#src/logic/view/format/formatSize.ts';
 import { summarize } from '#src/logic/view/format/summarize.ts';
 import { geometryOf } from '#src/logic/view/geometry/geometryOf.ts';
 import { anchorScroll } from '#src/logic/view/scroll/anchorScroll.ts';
+import { thumbOf } from '#src/logic/view/scroll/thumbOf.ts';
 import { revealScroll } from '#src/logic/view/scroll/revealScroll.ts';
 import { virtualRange } from '#src/logic/view/scroll/virtualRange.ts';
 import { moveIndex, type Move } from '#src/logic/view/selection/moveIndex.ts';
@@ -80,4 +81,11 @@ test('sizes, dates and the selection summary', () => {
   assert.equal(formatDate(new Date(2026, 0, 2, 3, 4).getTime()), '2026-01-02 03:04');
   const list = [{ path: 'a', kind: 'file', size: 5 }, { path: 'd', kind: 'dir', size: 9 }];
   assert.deepEqual(summarize(list, new Set(['a', 'd'])), { count: 2, files: 1, size: 5 });
+});
+
+test('the thumb of a scrollbar follows the place in the list', () => {
+  assert.equal(thumbOf(0, 100, 100), null);
+  assert.deepEqual(thumbOf(0, 100, 1000), { size: 32, offset: 0, ratio: 900 / 68 });
+  assert.deepEqual(thumbOf(900, 100, 1000), { size: 32, offset: 68, ratio: 900 / 68 });
+  assert.deepEqual(thumbOf(50, 200, 300), { size: 133, offset: 34, ratio: 100 / 67 });
 });

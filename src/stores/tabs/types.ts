@@ -8,10 +8,18 @@ export interface Look {
   view: ViewKind;
 }
 
-export interface Tab extends Look {
-  id: string;
+/** One list of a tab: its folder, selection and look. */
+export interface Pane extends Look {
   history: History;
   selection: Selection;
+}
+
+export interface Tab {
+  id: string;
+  /** One list, or two side by side. */
+  panes: Pane[];
+  /** The pane that takes the commands. */
+  focus: number;
 }
 
 export interface TabsState {

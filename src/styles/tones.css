@@ -2,6 +2,10 @@
   @apply bg-surface-page text-neutral-ink border-neutral-edge;
 }
 
+@utility tone-surface-sunken {
+  @apply bg-surface-sunken text-neutral-ink border-neutral-edge;
+}
+
 @utility tone-surface-raised {
   @apply bg-surface-raised text-neutral-ink border-neutral-edge;
 }
@@ -24,6 +28,10 @@
 
 @utility tone-control-soft {
   @apply bg-control-wash hover:bg-control-wash-hover text-control-ink focus-visible:outline-control-edge;
+}
+
+@utility tone-accent-solid {
+  @apply bg-accent-fill text-accent-on-fill;
 }
 
 @utility tone-accent-soft {

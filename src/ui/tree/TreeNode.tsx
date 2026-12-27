@@ -1,6 +1,7 @@
 import { bind } from '@react-carburetor/core';
 import type { MouseEvent } from 'react';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
+import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { branchKey } from '#src/stores/tree/branchKey.ts';
 import { treeToken } from '#src/stores/tree/treeToken.ts';
@@ -27,9 +28,9 @@ export class TreeNode extends AppComponent<TreeNodeProps> {
     const { root, path, label, depth, detail } = this.props;
     const { showHidden } = this.useCarburetor(this.resolve(settingsToken));
     const { expanded, nodes } = this.useCarburetor(this.resolve(treeToken));
-    const { tabs, active } = this.useCarburetor(this.resolve(tabsToken));
+    const pane = paneOf(this.useCarburetor(this.resolve(tabsToken)));
     const open = !!expanded[branchKey(root, path)];
-    const here = tabs[active]?.history.current.path === path;
+    const here = pane?.history.current.path === path;
     return (
       <li className="tree-item">
         <div className="tree-row" data-active={here} style={{ paddingInlineStart: depth * 12 }}>

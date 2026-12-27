@@ -46,11 +46,15 @@ export class FolderStore extends Carburetor<FolderState, { loaded: Loaded }> {
     super({ path: '', status: 'loading', error: '', revision: 0, listing: new Listing(), watching: true });
   }
 
-  /** Reads and watches another folder. */
+  /** Reads and watches another folder; an empty path ends the watch of a pane that is gone. */
   show(path: string): void {
-    if (!path || path === this.#wanted) return;
+    if (path === this.#wanted) return;
     this.#stop();
     this.#wanted = path;
+    if (!path) {
+      this.#controller = null;
+      return;
+    }
     const controller = new AbortController();
     this.#controller = controller;
     this.update(watched, true);

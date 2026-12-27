@@ -6,6 +6,7 @@ import type { KnownPlace } from '#src/native/desktop/knownPlaces.ts';
 import { placesToken } from '#src/stores/places/placesToken.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { ScrollArea } from './ScrollArea.tsx';
 import { TreeNode } from './TreeNode.tsx';
 
 /** Keeps a number readable inside a sentence of the other direction. */
@@ -20,12 +21,12 @@ export class TreeRoots extends AppComponent {
     const settings = this.useCarburetor(this.resolve(settingsToken));
     const { places, volumes } = this.useCarburetor(this.resolve(placesToken));
     return (
-      <div className="side-scroll">
+      <ScrollArea>
         {settings.showPlaces && this.renderSection('places', places.map(this.renderPlace))}
         {settings.showPinned && settings.pinned.length > 0
           && this.renderSection('pinned', settings.pinned.map(this.renderPinned))}
         {settings.showDisks && this.renderSection('disks', volumes.map(this.renderVolume))}
-      </div>
+      </ScrollArea>
     );
   }
 

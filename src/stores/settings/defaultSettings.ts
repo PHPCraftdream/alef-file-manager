@@ -4,7 +4,7 @@ import type { Settings } from './types.ts';
 export function defaultSettings(): Settings {
   return {
     language: 'en',
-    theme: 'dark',
+    theme: 'light',
     showHidden: false,
     foldersFirst: true,
     view: 'table',

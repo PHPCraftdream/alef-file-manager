@@ -10,7 +10,8 @@ import type { TreeStore } from '#src/stores/tree/TreeStore.ts';
 
 export interface Stores {
   app: AppStore;
-  folder: FolderStore;
+  /** One for every pane. */
+  folders: readonly FolderStore[];
   places: PlacesStore;
   settings: SettingsStore;
   tabs: TabsStore;
@@ -19,8 +20,8 @@ export interface Stores {
 }
 
 /** The folder on screen when it can be acted on: it is the one of the tab and it is read. */
-function ready({ folder, tabs }: Stores): string | null {
-  const { path, status } = folder.getData();
+function ready({ folders, tabs }: Stores): string | null {
+  const { path, status } = folders[tabs.focused()].getData();
   return status === 'ready' && path === tabs.current()?.history.current.path ? path : null;
 }
 
@@ -29,7 +30,7 @@ function put(stores: Stores, operation: Operation): void {
   const selection = stores.tabs.current()?.selection;
   if (!selection || ready(stores) === null) return;
   const paths: string[] = [];
-  for (const row of stores.folder.getData().listing.rows) {
+  for (const row of stores.folders[stores.tabs.focused()].getData().listing.rows) {
     if (selection.selected.has(row.path)) paths.push(row.path);
   }
   stores.transfer.put(paths, operation);
@@ -48,8 +49,8 @@ function duplicate({ tabs }: Stores): void {
 }
 
 /** Reads again everything that is on screen. */
-function refresh({ folder, places, tree }: Stores): void {
-  folder.refresh();
+function refresh({ folders, places, tree }: Stores): void {
+  for (const folder of folders) folder.refresh();
   places.refresh();
   tree.refresh();
 }
@@ -69,6 +70,8 @@ const ACTIONS: Record<Exclude<Command['name'], 'tab'>, (stores: Stores) => void>
   previousTab: ({ tabs }) => tabs.step(-1),
   toggleSidebar: ({ settings }) => settings.toggle('sidebar'),
   toggleHidden: ({ settings }) => settings.toggle('showHidden'),
+  split: ({ tabs }) => tabs.split(),
+  otherPane: ({ tabs }) => tabs.focus(1 - tabs.focused()),
 };
 
 /** Does what the command asks. */

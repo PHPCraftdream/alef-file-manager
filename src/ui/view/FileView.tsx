@@ -5,10 +5,12 @@ import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import { virtualRange } from '#src/logic/view/scroll/virtualRange.ts';
 import type { Selection } from '#src/logic/view/selection/Selection.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
-import { folderToken } from '#src/stores/folder/folderToken.ts';
+import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import type { Listed } from '#src/stores/folder/Listing.ts';
+import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { Scrollbar } from '#src/ui/common/Scrollbar.tsx';
 import { ColumnHeader } from './items/ColumnHeader.tsx';
 import { FileItem, type FileItemProps } from './items/FileItem.tsx';
 import { followList, type Shown } from './behavior/followList.ts';
@@ -32,10 +34,13 @@ function markOf(selected: boolean, cursor: boolean): FileItemProps['mark'] {
   return selected ? 'selected' : 'none';
 }
 
+/** Below this width the table has no room for the type of an entry. */
+const NARROW = 620;
+
 const NOTHING: Picked = { selected: new Set<string>(), cursor: null };
 
-/** The virtualised list of the folder, in the view of the tab. */
-export class FileView extends AppComponent<object, State> {
+/** The virtualised list of the folder of a pane, in its view. */
+export class FileView extends AppComponent<{ pane: number }, State> {
   private readonly grid = createRef<HTMLDivElement>();
   private readonly body = createRef<HTMLDivElement>();
   private readonly typed: Typed = { text: '', at: 0 };
@@ -46,12 +51,12 @@ export class FileView extends AppComponent<object, State> {
 
   /** Draws the header and the rows in view. */
   render() {
-    const folder = this.useCarburetor(this.resolve(folderToken));
-    const { tabs, active } = this.useCarburetor(this.resolve(tabsToken));
-    const tab = tabs[active];
-    const current = folder.path === tab?.history.current.path;
-    const view: ViewKind = tab?.view ?? 'table';
-    const selection = current && tab ? tab.selection : NOTHING;
+    const { pane } = this.props;
+    const folder = this.useCarburetor(this.resolve(folderTokens[pane]));
+    const shown = paneOf(this.useCarburetor(this.resolve(tabsToken)), pane);
+    const current = folder.path === shown?.history.current.path;
+    const view: ViewKind = shown?.view ?? 'table';
+    const selection = current && shown ? shown.selection : NOTHING;
     const { listing, path, revision } = folder;
     const geometry = geometryOf(view, this.state.width);
     const cursor = listing.indexOf(selection.cursor);
@@ -59,10 +64,17 @@ export class FileView extends AppComponent<object, State> {
     return (
       <div ref={this.grid} role="grid" tabIndex={0} aria-label={this.translate('files')} aria-multiselectable="true"
         aria-busy={!current || folder.status === 'reading'} aria-rowcount={listing.rows.length + 1}
-        aria-activedescendant={cursor >= 0 ? `row-${cursor}` : undefined} className="file-grid" onKeyDown={this.press}>
-        {view === 'table' && <ColumnHeader scrollbar={this.state.scrollbar} />}
-        <div ref={this.body} role="rowgroup" className="grid-body" onScroll={this.scroll}>
-          {this.renderItems(listing, selection, view)}
+        aria-activedescendant={cursor >= 0 ? `row-${pane}-${cursor}` : undefined} className="file-grid"
+        onKeyDown={this.press}>
+        {view === 'table' && (
+          <ColumnHeader pane={pane} scrollbar={this.state.scrollbar} narrow={this.state.width < NARROW} />
+        )}
+        <div role="presentation" className="scroll-box">
+          <div ref={this.body} role="rowgroup" className="grid-body" onScroll={this.scroll}>
+            {this.renderItems(listing, selection, view)}
+          </div>
+          <Scrollbar top={this.state.scrollTop} view={this.state.height} onScroll={this.scrollTo}
+            total={Math.ceil(listing.rows.length / geometry.columns) * geometry.rowHeight} />
         </div>
       </div>
     );
@@ -79,9 +91,10 @@ export class FileView extends AppComponent<object, State> {
       const entry = listing.rows[index];
       const selected = selection.selected.has(entry.path);
       items.push(
-        <FileItem key={entry.path} entry={entry} index={index} view={view} selected={selected}
-          mark={markOf(selected, selection.cursor === entry.path)} left={(index % columns) * itemWidth}
-          top={Math.floor(index / columns) * rowHeight} width={itemWidth} height={rowHeight} />,
+        <FileItem key={entry.path} pane={this.props.pane} entry={entry} index={index} view={view}
+          selected={selected} mark={markOf(selected, selection.cursor === entry.path)}
+          left={(index % columns) * itemWidth} top={Math.floor(index / columns) * rowHeight} width={itemWidth}
+          height={rowHeight} narrow={this.state.width < NARROW} />,
       );
     }
     return <div role="presentation" className="grid-canvas" style={{ height: count * rowHeight }}>{items}</div>;
@@ -90,7 +103,7 @@ export class FileView extends AppComponent<object, State> {
   /** Takes the focus and follows the size of the list. */
   componentDidMount(): void {
     super.componentDidMount();
-    this.grid.current?.focus();
+    if (this.resolve(tabsToken).focused() === this.props.pane) this.grid.current?.focus();
     window.addEventListener('resize', this.measure);
     if (typeof ResizeObserver === 'function' && this.body.current) {
       this.observer = new ResizeObserver(this.measure);
@@ -100,9 +113,13 @@ export class FileView extends AppComponent<object, State> {
   }
 
   /** Keeps the scroll right after every change. */
-  componentDidUpdate(previous: object): void {
+  componentDidUpdate(previous: { pane: number }): void {
     super.componentDidUpdate(previous);
     this.settle();
+    // The pane that had the focus is gone: the list that takes the commands now takes the keys too.
+    if (document.activeElement === document.body && this.resolve(tabsToken).focused() === this.props.pane) {
+      this.grid.current?.focus();
+    }
   }
 
   /** Stops following the size. */
@@ -136,6 +153,15 @@ export class FileView extends AppComponent<object, State> {
     if (last.width !== width || last.height !== height || last.scrollbar !== scrollbar) {
       this.setState({ width, height, scrollbar });
     }
+  }
+
+  /** The bar moves the list. */
+  @bind
+  private scrollTo(top: number): void {
+    const element = this.body.current;
+    if (!element) return;
+    element.scrollTop = top;
+    this.setState({ scrollTop: element.scrollTop });
   }
 
   /** The list was scrolled. */

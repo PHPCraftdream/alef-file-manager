@@ -1,20 +1,18 @@
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { ListSwitches } from './ListSwitches.tsx';
 import { NavButtons } from './NavButtons.tsx';
 import { PathBar } from './PathBar.tsx';
-import { ViewControls } from './ViewControls.tsx';
 
-/** The way around and the look of the list. */
+/** The way around the focused pane and what every list shows. */
 export class Toolbar extends AppComponent {
-  /** Draws both rows. */
+  /** Draws the row. */
   render() {
     return (
-      <>
-        <div className="tool-bar">
-          <NavButtons />
-          <PathBar />
-        </div>
-        <ViewControls />
-      </>
+      <div className="tool-bar">
+        <NavButtons />
+        <PathBar />
+        <ListSwitches />
+      </div>
     );
   }
 }

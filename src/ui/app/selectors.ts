@@ -1,19 +1,33 @@
 import type { TReadonly } from '@react-carburetor/core';
 import type { Settings } from '#src/stores/settings/types.ts';
+import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import type { TabsState } from '#src/stores/tabs/types.ts';
+
+/** The folder of a pane of the shown tab; nothing for a pane that is not there. */
+const pathOf = (state: TReadonly<TabsState>, index?: number): string =>
+  paneOf(state, index)?.history.current.path ?? '';
+
+/** The order of a pane of the shown tab, as one comparable word. */
+const orderOf = (state: TReadonly<TabsState>, index: number): string => {
+  const sort = paneOf(state, index)?.sort;
+  return sort ? `${sort.column} ${sort.descending}` : '';
+};
 
 export const selectors = {
   /** The language of the interface. */
   language: (settings: TReadonly<Settings>): string => settings.language,
   /** The colours of the interface. */
   theme: (settings: TReadonly<Settings>): string => settings.theme,
-  /** The folder of the shown tab. */
-  shownPath: (state: TReadonly<TabsState>): string => state.tabs[state.active]?.history.current.path ?? '',
-  /** What the order of the shown tab is, as one comparable word. */
-  tabOrder: (state: TReadonly<TabsState>): string => {
-    const sort = state.tabs[state.active]?.sort;
-    return sort ? `${sort.column} ${sort.descending}` : '';
-  },
+  /** The folder that takes the commands. */
+  shownPath: (state: TReadonly<TabsState>): string => pathOf(state),
+  /** The folder of the first pane. */
+  leftPath: (state: TReadonly<TabsState>): string => pathOf(state, 0),
+  /** The folder of the second pane. */
+  rightPath: (state: TReadonly<TabsState>): string => pathOf(state, 1),
+  /** The order of the first pane. */
+  leftOrder: (state: TReadonly<TabsState>): string => orderOf(state, 0),
+  /** The order of the second pane. */
+  rightOrder: (state: TReadonly<TabsState>): string => orderOf(state, 1),
   /** The settings that change what is listed. */
   listed: (settings: TReadonly<Settings>): string => `${settings.showHidden} ${settings.foldersFirst}`,
   /** The settings that change what the tree opens by itself. */

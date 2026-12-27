@@ -12,20 +12,17 @@
     @apply shape-fill layout-strip layout-grow tone-neutral-plain;
   }
 
+  /* The darkest surface: the active tab stands out of it and runs into the toolbar below. */
   .title-bar {
-    @apply shape-title layout-strip layout-fixed tone-surface-raised;
+    @apply shape-title layout-strip layout-fixed tone-surface-sunken;
   }
 
   .title-drag {
-    @apply shape-name layout-row layout-gap layout-grow type-start focus-ring behavior-still tone-neutral-plain;
+    @apply shape-name layout-grow focus-ring behavior-still tone-neutral-plain;
   }
 
   .title-logo {
-    @apply shape-logo tone-neutral-plain;
-  }
-
-  .title-text {
-    @apply type-cut layout-clip tone-neutral-subtle;
+    @apply shape-logo layout-self tone-neutral-plain;
   }
 
   .window-buttons {
@@ -77,6 +74,6 @@
   }
 
   .language-bar {
-    @apply shape-bottom type-small layout-wrap layout-snug layout-fixed tone-neutral-plain;
+    @apply shape-choices type-small layout-wrap layout-snug layout-fixed tone-surface-page;
   }
 }
