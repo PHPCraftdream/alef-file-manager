@@ -1,3 +1,7 @@
+import { GLYPH_INK } from '#src/logic/view/format/glyphInk.ts';
+import { settingsToken } from '#src/stores/settings/settingsToken.ts';
+import { AppComponent } from './AppComponent.tsx';
+
 const PATHS = {
   back: 'M10 3 5 8l5 5',
   forward: 'M6 3l5 5-5 5',
@@ -17,13 +21,18 @@ const PATHS = {
 
 export type GlyphName = keyof typeof PATHS;
 
-/** A line drawing in the colour of the text around it. */
-export function Glyph({ icon }: { icon: GlyphName }) {
-  const mirrored = icon === 'back' || icon === 'forward' || icon === 'closed';
-  return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"
-      className={mirrored ? 'mirrored-glyph' : 'line-glyph'}>
-      <path d={PATHS[icon]} fill="none" stroke="currentColor" strokeWidth="1.3" />
-    </svg>
-  );
+/** A line drawing in the ink of the theme. */
+export class Glyph extends AppComponent<{ icon: GlyphName }> {
+  /** Draws the icon; the `color` attribute travels with the picture Servo makes of it. */
+  render() {
+    const { icon } = this.props;
+    const { theme } = this.useCarburetor(this.resolve(settingsToken));
+    const mirrored = icon === 'back' || icon === 'forward' || icon === 'closed';
+    return (
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" color={GLYPH_INK[theme]}
+        className={mirrored ? 'mirrored-glyph' : 'line-glyph'}>
+        <path d={PATHS[icon]} fill="none" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    );
+  }
 }
