@@ -13,7 +13,7 @@
     "dev": "rspack dev",
     "build": "rspack build",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --config .oxlintrc.json --format=default src tests --max-warnings 0 && carburetor-lint --deny-warnings --check-suppressions src tests && carburetor-lint --deny-warnings src tests",
+    "lint": "oxlint --config .oxlintrc.json src tests --max-warnings 0 && carburetor-lint --deny-warnings --check-suppressions src tests && carburetor-lint --deny-warnings src tests",
     "test": "node --experimental-strip-types --test \"tests/*.test.ts\""
   },
   "dependencies": {
