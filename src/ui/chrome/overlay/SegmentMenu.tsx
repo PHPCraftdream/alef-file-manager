@@ -1,6 +1,7 @@
 import { bind } from '@react-carburetor/core';
 import { createRef, type KeyboardEvent, type MouseEvent } from 'react';
 import type { Operation } from '#src/logic/files/paste/types.ts';
+import { toRootedPath } from '#src/logic/files/paths/os/toRootedPath.ts';
 import { toUnixPath } from '#src/logic/files/paths/os/toUnixPath.ts';
 import { toWindowsPath } from '#src/logic/files/paths/os/toWindowsPath.ts';
 import { parentOf } from '#src/logic/files/paths/parentOf.ts';
@@ -13,16 +14,23 @@ import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 
 /** The actions in their groups. */
 const GROUPS: readonly (readonly string[])[] = [
-  ['menuWindowsPath', 'menuUnixPath'],
+  ['menuWindowsPath', 'menuUnixPath', 'menuRootedPath'],
   ['menuNewTab', 'menuBeside'],
   ['menuNewFolder', 'menuNewFolderEnter'],
   ['menuCopy', 'menuCut', 'menuPaste'],
   ['menuProperties'],
 ];
 
+/** The actions that copy the path, with the spelling each of them gives. */
+const SPELLINGS: Record<string, (path: string) => string> = {
+  menuWindowsPath: toWindowsPath,
+  menuUnixPath: toUnixPath,
+  menuRootedPath: toRootedPath,
+};
+
 /** The size the menu takes, to keep it inside the window. */
 const WIDTH = 264;
-const HEIGHT = 376;
+const HEIGHT = 456;
 
 /** What can be done with one folder of the path. */
 export class SegmentMenu extends AppComponent<FolderMenu> {
@@ -66,12 +74,25 @@ export class SegmentMenu extends AppComponent<FolderMenu> {
   /** One action. */
   @bind
   private renderAction(action: string) {
+    const spell = SPELLINGS[action];
+    if (spell) return this.renderSpelling(action, spell(this.props.path));
     // A disk is neither copied nor moved.
     const whole = (action === 'menuCopy' || action === 'menuCut') && parentOf(this.props.path) === null;
     return (
       <button key={action} type="button" role="menuitem" className="menu-item" data-action={action} disabled={whole}
         onClick={this.choose}>
         {this.translate(action)}
+      </button>
+    );
+  }
+
+  /** A way to copy the path, with the path as it will be copied. */
+  private renderSpelling(action: string, text: string) {
+    return (
+      <button key={action} type="button" role="menuitem" className="menu-copy" data-action={action} title={text}
+        onClick={this.choose}>
+        <span className="menu-name">{this.translate(action)}</span>
+        <bdi className="menu-hint" dir="ltr">{text}</bdi>
       </button>
     );
   }
@@ -98,8 +119,8 @@ export class SegmentMenu extends AppComponent<FolderMenu> {
   private choose(event: MouseEvent<HTMLButtonElement>): void {
     const action = event.currentTarget.dataset.action ?? '';
     this.resolve(appToken).uncover();
-    if (action === 'menuWindowsPath') this.copyPath(toWindowsPath(this.props.path));
-    else if (action === 'menuUnixPath') this.copyPath(toUnixPath(this.props.path));
+    const spell = SPELLINGS[action];
+    if (spell) this.copyPath(spell(this.props.path));
     else if (action === 'menuNewTab' || action === 'menuBeside') this.open(action === 'menuBeside');
     else if (action === 'menuCopy') this.put('copy');
     else if (action === 'menuCut') this.put('cut');
