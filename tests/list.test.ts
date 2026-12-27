@@ -6,6 +6,7 @@ import { summarize } from '#src/logic/view/format/summarize.ts';
 import { geometryOf } from '#src/logic/view/geometry/geometryOf.ts';
 import { anchorScroll } from '#src/logic/view/scroll/anchorScroll.ts';
 import { thumbOf } from '#src/logic/view/scroll/thumbOf.ts';
+import { rowPool } from '#src/logic/view/scroll/rowPool.ts';
 import { revealScroll } from '#src/logic/view/scroll/revealScroll.ts';
 import { virtualRange } from '#src/logic/view/scroll/virtualRange.ts';
 import { moveIndex, type Move } from '#src/logic/view/selection/moveIndex.ts';
@@ -88,4 +89,13 @@ test('the thumb of a scrollbar follows the place in the list', () => {
   assert.deepEqual(thumbOf(0, 100, 1000), { size: 32, offset: 0, ratio: 900 / 68 });
   assert.deepEqual(thumbOf(900, 100, 1000), { size: 32, offset: 68, ratio: 900 / 68 });
   assert.deepEqual(thumbOf(50, 200, 300), { size: 133, offset: 34, ratio: 100 / 67 });
+});
+
+test('the rows on screen fit their pool, so a scrolled list reuses them', () => {
+  const view = { height: 600, rowHeight: 28, count: 10_000 };
+  const pool = rowPool(view.height, view.rowHeight, 1);
+  for (const scrollTop of [0, 1, 27, 5_003, 279_400]) {
+    const { first, end } = virtualRange({ ...view, scrollTop });
+    assert.ok(end - first <= pool, `${end - first} rows in a pool of ${pool}`);
+  }
 });

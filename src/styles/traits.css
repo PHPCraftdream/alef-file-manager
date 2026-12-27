@@ -87,7 +87,11 @@
 }
 
 @utility shape-side {
-  @apply border-e p-2;
+  @apply mt-1 ms-1 px-2 pb-2 rounded-t-xl border border-b-0;
+}
+
+@utility shape-head {
+  @apply h-10;
 }
 
 @utility shape-cell {
@@ -232,6 +236,10 @@
 
 @utility layout-scroll {
   @apply overflow-y-auto overflow-x-hidden;
+}
+
+@utility layout-tall {
+  @apply self-stretch;
 }
 
 @utility layout-self {

@@ -5,11 +5,11 @@
   }
 
   .app-screen {
-    @apply type-base layout-column layout-grow layout-clip tone-surface-page;
+    @apply type-base layout-strip layout-grow layout-clip tone-surface-sunken;
   }
 
-  .app-body {
-    @apply shape-fill layout-strip layout-grow tone-neutral-plain;
+  .app-main {
+    @apply shape-fill layout-column layout-grow layout-clip tone-surface-page;
   }
 
   /* The darkest surface: the active tab stands out of it and runs into the toolbar below. */
@@ -18,7 +18,7 @@
   }
 
   .title-drag {
-    @apply shape-name layout-grow focus-ring behavior-still tone-neutral-plain;
+    @apply shape-name layout-grow layout-tall layout-clip type-small type-start type-cut focus-ring behavior-still tone-neutral-subtle;
   }
 
   .title-logo {

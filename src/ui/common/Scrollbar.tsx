@@ -12,6 +12,9 @@ export interface ScrollbarProps {
 /** The bar Servo does not draw: a thumb that shows the place in a list and drags it. */
 export class Scrollbar extends AntiHookComponent<ScrollbarProps> {
   private from: { y: number; top: number; ratio: number } | null = null;
+  /** Where the drag has got to, and the frame that will scroll there. */
+  private wanted = 0;
+  private frame = 0;
 
   /** Draws the track and the thumb, or nothing when all is seen. */
   render() {
@@ -50,10 +53,25 @@ export class Scrollbar extends AntiHookComponent<ScrollbarProps> {
     this.from = { y: event.clientY, top, ratio: thumb.ratio };
   }
 
-  /** The thumb is dragged. */
+  /** The thumb is dragged; the pointer moves more often than the list can be drawn, so once a frame. */
   @bind
   private move(event: PointerEvent): void {
-    if (this.from) this.props.onScroll(this.from.top + (event.clientY - this.from.y) * this.from.ratio);
+    if (!this.from) return;
+    this.wanted = this.from.top + (event.clientY - this.from.y) * this.from.ratio;
+    this.frame ||= requestAnimationFrame(this.follow);
+  }
+
+  /** Scrolls to where the pointer is now. */
+  @bind
+  private follow(): void {
+    this.frame = 0;
+    this.props.onScroll(this.wanted);
+  }
+
+  /** Forgets a frame that has not come. */
+  componentWillUnmount(): void {
+    super.componentWillUnmount();
+    cancelAnimationFrame(this.frame);
   }
 
   /** The drag ends. */

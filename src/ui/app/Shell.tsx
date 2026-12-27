@@ -6,20 +6,20 @@ import { TitleBar } from '#src/ui/chrome/TitleBar.tsx';
 import { Sidebar } from '#src/ui/tree/Sidebar.tsx';
 import { Content } from '#src/ui/view/Content.tsx';
 
-/** The parts of the window. */
+/** The parts of the window: the side panel over its whole height, the tabs and lists beside it. */
 export class Shell extends AppComponent {
   /** Lays the parts out. */
   render() {
     return (
       <div className="window-frame">
         <div className="app-screen">
-          <TitleBar />
-          <Notices />
-          <div className="app-body">
-            <Sidebar />
+          <Sidebar />
+          <div className="app-main">
+            <TitleBar />
+            <Notices />
             <Content />
+            <StatusBar />
           </div>
-          <StatusBar />
           <Overlays />
         </div>
       </div>
