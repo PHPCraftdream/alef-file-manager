@@ -50,3 +50,16 @@ export function expandHome(input: string, home: string): string {
   if (text === '~') return home;
   return /^~[\\/]/.test(text) && home ? home + text.slice(1) : text;
 }
+
+export function nameOf(path: string): string {
+  return crumbs(path).at(-1)?.name ?? path;
+}
+
+export function joinPath(folder: string, name: string): string {
+  const separator = isWindows(folder) ? '\\' : '/';
+  return /[\\/]$/.test(folder) ? folder + name : folder + separator + name;
+}
+
+export function isSamePath(a: string, b: string): boolean {
+  return isWithin(a, b) && isWithin(b, a);
+}

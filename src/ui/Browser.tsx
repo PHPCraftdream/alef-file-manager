@@ -5,7 +5,7 @@ import { nextSort, visibleEntries, type Entry, type Sort } from '../logic/entrie
 import { summarize } from '../logic/format';
 import { goBack, goForward, startHistory, visit, type History } from '../logic/history';
 import { expandHome, isWithin, parentOf } from '../logic/paths';
-import { emptySelection, type Selection } from '../logic/selection';
+import { emptySelection, type Selection } from '../logic/list/selection';
 import { errorCode, leadsToFolder, normalizePath, openFile } from '../native/files';
 import { savePreference } from '../native/prefs';
 import Sidebar from './chrome/Sidebar';
@@ -13,6 +13,7 @@ import StatusBar from './chrome/StatusBar';
 import Toolbar from './chrome/Toolbar';
 import ErrorPanel from './list/ErrorPanel';
 import FileList from './list/FileList';
+import { useClipboard } from './state/useClipboard';
 import { useFolder } from './state/useFolder';
 import { usePlaces } from './state/usePlaces';
 
@@ -79,6 +80,10 @@ export default function Browser({ root, initialShowHidden, onLanguage, onError }
     refreshVolumes();
   };
 
+  const { transfer, put, pasteInto, cancel } = useClipboard(refreshAll, code => setNotice(t('transferFailed', { code })));
+  const ready = current && folder.status === 'ready';
+  const chosen = () => rows.filter(row => selection.selected.has(row.path)).map(row => row.path);
+
   const openEntry = useCallback((entry: Entry) => {
     setNotice('');
     if (entry.kind === 'dir') {
@@ -116,6 +121,9 @@ export default function Browser({ root, initialShowHidden, onLanguage, onError }
         action = event.key === 'ArrowLeft' ? back : event.key === 'ArrowRight' ? forward
           : event.key === 'ArrowUp' ? up : undefined;
       } else if (event.key === 'F5') action = refreshAll;
+      else if ((event.ctrlKey || event.metaKey) && !typing && ready && event.code === 'KeyC') action = () => put(chosen(), 'copy');
+      else if ((event.ctrlKey || event.metaKey) && !typing && ready && event.code === 'KeyX') action = () => put(chosen(), 'cut');
+      else if ((event.ctrlKey || event.metaKey) && !typing && ready && event.code === 'KeyV') action = () => void pasteInto(folder.path);
       else if ((event.ctrlKey || event.metaKey) && event.code === 'KeyL') action = () => setEditing(true);
       else if (event.key === 'Backspace' && !typing) action = up;
       if (action === undefined) return;
@@ -156,7 +164,7 @@ export default function Browser({ root, initialShowHidden, onLanguage, onError }
         </main>
       </div>
       <StatusBar count={failed ? 0 : rows.length} selection={summary} watching={watching}
-        reading={!current || folder.status === 'reading'} />
+        reading={!current || folder.status === 'reading'} transfer={transfer} onCancel={cancel} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
+import { clipboard, type ClipboardFiles } from '@alef-runtime/api/clipboard';
 import { AlefError } from '@alef-runtime/api/core';
-import { fs } from '@alef-runtime/api/fs';
+import { fs, type TransferOptions } from '@alef-runtime/api/fs';
 import { path } from '@alef-runtime/api/path';
 import { shell } from '@alef-runtime/api/shell';
 import type { Volume } from '@alef-runtime/api/types';
@@ -48,7 +49,19 @@ export const normalizePath = (text: string): Promise<string> => path.normalize(t
 /** Whether a link or a special entry leads to a folder. */
 export const leadsToFolder = async (target: string): Promise<boolean> => (await fs.stat(target)).kind === 'dir';
 
-export const openFile = (target: string): Promise<void> => shell.openPath(target);
+/** What a double click does on the desktop: a program is started, a document opened. */
+export const openFile = (target: string): Promise<void> => shell.launch(target);
+
+export const writeClipboardFiles = (paths: string[], operation: 'copy' | 'cut'): Promise<void> =>
+  clipboard.writeFiles(paths, { operation });
+
+export const readClipboardFiles = (signal: AbortSignal): Promise<ClipboardFiles> => clipboard.readFiles({ signal });
+
+export const isFolder = async (target: string): Promise<boolean> => (await fs.lstat(target)).kind === 'dir';
+
+/** Never replaces what is at `to`. */
+export const transferEntry = (operation: 'copy' | 'cut', from: string, to: string, options: TransferOptions): Promise<void> =>
+  operation === 'cut' ? fs.rename(from, to, options) : fs.copy(from, to, options);
 
 export const fileIcon = async (target: IconTarget): Promise<Uint8Array> =>
   (await shell.fileIcon(target, { size: 32 })).png;

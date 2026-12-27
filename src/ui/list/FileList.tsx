@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Entry, Sort, SortColumn } from '../../logic/entries';
-import { anchorScroll, revealScroll, virtualRange } from '../../logic/range';
-import { emptySelection, modeOf, moveIndex, select, selectAll, typeAhead, type Selection } from '../../logic/selection';
+import { anchorScroll, revealScroll, virtualRange } from '../../logic/list/range';
+import { emptySelection, modeOf, moveIndex, select, selectAll, typeAhead, type Selection } from '../../logic/list/selection';
 import Row from './Row';
 
 const ROW = 28;

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatDate, formatSize, summarize } from '../src/logic/format.ts';
-import { anchorScroll, revealScroll, virtualRange } from '../src/logic/range.ts';
-import { emptySelection, moveIndex, select, typeAhead } from '../src/logic/selection.ts';
+import { anchorScroll, revealScroll, virtualRange } from '../src/logic/list/range.ts';
+import { emptySelection, moveIndex, select, typeAhead } from '../src/logic/list/selection.ts';
 
 const rows = ['a', 'b', 'c', 'd'].map(name => ({ name, path: name }));
 const picked = (selection: { selected: ReadonlySet<string> }) => [...selection.selected].sort();

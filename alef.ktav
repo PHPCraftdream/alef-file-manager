@@ -24,8 +24,8 @@ external: {
 }
 permissions: {
     fs: {
-        read: [ $HOME/** ]
-        write: []
+        read: [ $DISKS/** ]
+        write: [ $DISKS/** ]
     }
     cli: {
         exec: []
@@ -36,9 +36,10 @@ permissions: {
     }
     shell: {
         openExternal: []
+        launch: true
     }
     clipboard: {
-        read: false
+        read: true
     }
     shortcut: {
         global: false
@@ -53,7 +54,7 @@ arguments: {
         {
             name: root
             type: string
-            description: The folder the file manager opens first (inside the home folder); the home folder when omitted
+            description: The folder the file manager opens first; the home folder when omitted
         }
     ]
 }
