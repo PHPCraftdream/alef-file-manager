@@ -2,6 +2,7 @@ import { bind } from '@react-carburetor/core';
 import { createRef, type KeyboardEvent, type UIEvent } from 'react';
 import { geometryOf } from '#src/logic/view/geometry/geometryOf.ts';
 import type { ViewKind } from '#src/logic/view/geometry/types.ts';
+import { rowPool } from '#src/logic/view/scroll/rowPool.ts';
 import { virtualRange } from '#src/logic/view/scroll/virtualRange.ts';
 import type { Selection } from '#src/logic/view/selection/Selection.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
@@ -90,11 +91,12 @@ export class FileView extends AppComponent<{ pane: number }, State> {
     const count = Math.ceil(listing.rows.length / columns);
     const { first, end } = virtualRange({ scrollTop, height, rowHeight, count });
     const items = [];
+    const pool = rowPool(height, rowHeight, columns);
     for (let index = first * columns; index < Math.min(listing.rows.length, end * columns); index++) {
       const entry = listing.rows[index];
       const selected = selection.selected.has(entry.path);
       items.push(
-        <FileItem key={entry.path} pane={this.props.pane} entry={entry} index={index} view={view}
+        <FileItem key={index % pool} pane={this.props.pane} entry={entry} index={index} view={view}
           selected={selected} mark={markOf(selected, selection.cursor === entry.path)}
           left={(index % columns) * itemWidth} top={Math.floor(index / columns) * rowHeight} width={itemWidth}
           height={rowHeight} narrow={this.state.width < NARROW} />,
