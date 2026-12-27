@@ -1,6 +1,7 @@
 /node_modules/
 /dist/
 /app-build/
+/*.alef
 *.tsbuildinfo
 /worktrees/
 /.runtime/

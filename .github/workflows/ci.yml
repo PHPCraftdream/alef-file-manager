@@ -32,5 +32,5 @@ jobs:
         working-directory: alef-file-manager
       - run: npm test
         working-directory: alef-file-manager
-      - run: npm run build
+      - run: npm run package
         working-directory: alef-file-manager
