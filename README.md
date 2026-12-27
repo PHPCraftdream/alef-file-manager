@@ -73,9 +73,14 @@ npx alef-runtime dev     # запускает сервер и окно runtime
 npm run typecheck
 npm run lint
 npm test
-npx alef-runtime build   # каталог приложения: манифест, иконка, ресурсы
-npx alef-runtime pack --key <имя ключа>   # пакет .alef
+npm run package          # сборка и пакет alef-file-manager.alef
+npm start                # то же и запуск пакета установленным runtime
 ```
+
+Приложение распространяется и запускается пакетом `alef-file-manager.alef`, как apk. `npm start` берёт runtime из
+`ALEF_BIN` или из `PATH`. Без `ALEF_SIGNING_KEY` пакет не подписан, и тогда каждая изменённая сборка для runtime — новое
+приложение: права спрашиваются заново, а настройки начинаются с нуля. Чтобы этого не было, создайте ключ
+(`npx alef-runtime keys <имя>`) и задайте его имя в `ALEF_SIGNING_KEY`.
 
 Окно открывает runtime (`alef`, пакет `@alef-runtime/runtime`): `alef run <пакет.alef>` или
 `npx alef-runtime bundle <пакет.alef> --platform <платформа>`, когда нужен установщик с runtime внутри.

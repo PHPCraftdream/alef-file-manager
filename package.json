@@ -12,6 +12,8 @@
     "link:runtime": "node scripts/link-runtime.mjs",
     "dev": "rspack dev",
     "build": "rspack build",
+    "package": "alef-runtime build && node scripts/package.mjs",
+    "start": "npm run package && node scripts/start.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --config .oxlintrc.json src tests --max-warnings 0 && carburetor-lint --deny-warnings --check-suppressions src tests && carburetor-lint --deny-warnings src tests",
     "test": "node --experimental-strip-types --test \"tests/*.test.ts\""
