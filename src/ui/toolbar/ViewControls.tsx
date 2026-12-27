@@ -1,6 +1,5 @@
 import { bind } from '@react-carburetor/core';
 import type { SortColumn } from '#src/logic/files/entries/types.ts';
-import { nameOf } from '#src/logic/files/paths/nameOf.ts';
 import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
@@ -24,16 +23,14 @@ const COLUMNS: readonly Choice[] = [
 
 /** The view and the order of one pane. */
 export class ViewControls extends AppComponent<{ pane: number }> {
-  /** Draws the groups of choices; in a split tab the folder of the pane is named. */
+  /** Draws the groups of choices; a split pane leaves the name of the order out. */
   render() {
     const state = this.useCarburetor(this.resolve(tabsToken));
     const shown = paneOf(state, this.props.pane);
     if (!shown) return null;
     const split = (state.tabs[state.active]?.panes.length ?? 0) > 1;
-    const { path } = shown.history.current;
     return (
       <div className="view-bar">
-        {split && <bdi className="pane-title" title={path}>{nameOf(path)}</bdi>}
         <ChoiceGroup legend={this.translate('view')} choices={VIEWS} chosen={[shown.view]} onChoose={this.look}
           inline bare />
         {this.renderOrder(shown.sort.column, shown.sort.descending, split)}

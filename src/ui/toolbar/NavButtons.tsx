@@ -8,11 +8,11 @@ import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { IconButton } from '#src/ui/common/IconButton.tsx';
 
 /** Back, forward, up and read again. */
-export class NavButtons extends AppComponent {
+export class NavButtons extends AppComponent<{ pane: number }> {
   /** Draws the buttons. */
   render() {
     const store = this.resolve(tabsToken);
-    const history = paneOf(this.useCarburetor(store))?.history;
+    const history = paneOf(this.useCarburetor(store), this.props.pane)?.history;
     const parent = history ? parentOf(history.current.path) : null;
     return (
       <div className="nav-group">
@@ -28,7 +28,7 @@ export class NavButtons extends AppComponent {
   /** Reads the folder and the disks again. */
   @bind
   private refresh(): void {
-    this.resolve(folderTokens[this.resolve(tabsToken).focused()]).refresh();
+    this.resolve(folderTokens[this.props.pane]).refresh();
     this.resolve(placesToken).refresh();
   }
 }

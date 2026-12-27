@@ -63,7 +63,7 @@ const ACTIONS: Record<Exclude<Command['name'], 'tab'>, (stores: Stores) => void>
   copy: (stores) => put(stores, 'copy'),
   cut: (stores) => put(stores, 'cut'),
   paste,
-  editPath: ({ app }) => app.edit(),
+  editPath: ({ app, tabs }) => app.edit(tabs.focused()),
   newTab: duplicate,
   closeTab: ({ tabs }) => tabs.close(),
   nextTab: ({ tabs }) => tabs.step(1),

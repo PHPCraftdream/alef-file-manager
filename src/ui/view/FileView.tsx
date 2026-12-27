@@ -73,6 +73,9 @@ export class FileView extends AppComponent<{ pane: number }, State> {
           <div ref={this.body} role="rowgroup" className="grid-body" onScroll={this.scroll}>
             {this.renderItems(listing, selection, view)}
           </div>
+          {current && folder.status === 'ready' && listing.rows.length === 0 && (
+            <p className="empty-note">{this.translate('empty')}</p>
+          )}
           <Scrollbar top={this.state.scrollTop} view={this.state.height} onScroll={this.scrollTo}
             total={Math.ceil(listing.rows.length / geometry.columns) * geometry.rowHeight} />
         </div>

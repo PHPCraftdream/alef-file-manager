@@ -1,3 +1,4 @@
+import { bind } from '@react-carburetor/core';
 import { createRef, type ReactNode } from 'react';
 import { crumbs, type Crumb } from '#src/logic/files/paths/crumbs.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
@@ -8,39 +9,57 @@ import { IconButton } from '#src/ui/common/IconButton.tsx';
 import { CrumbButton } from './CrumbButton.tsx';
 import { PathField } from './PathField.tsx';
 
-/** Where the tab is: a trail of folders, or a field to type a path into. */
-export class PathBar extends AppComponent {
+/** Where a pane is: a trail of folders, or a field to type a path into. */
+export class PathBar extends AppComponent<{ pane: number }> {
   private readonly trail = createRef<HTMLElement>();
 
   /** Draws the trail or the field. */
   render(): ReactNode {
-    const app = this.resolve(appToken);
-    const { editing } = this.useCarburetor(app);
-    const path = paneOf(this.useCarburetor(this.resolve(tabsToken)))?.history.current.path ?? '';
-    if (editing) return <PathField path={path} />;
+    const { pane } = this.props;
+    const { editing } = this.useCarburetor(this.resolve(appToken));
+    const state = this.useCarburetor(this.resolve(tabsToken));
+    const path = paneOf(state, pane)?.history.current.path ?? '';
+    // Read so that the bar is drawn again when the tab splits and its width changes.
+    const panes = state.tabs[state.active]?.panes.length ?? 1;
+    if (editing === pane) return <PathField pane={pane} path={path} />;
     return (
       <>
-        <nav ref={this.trail} aria-label={this.translate('location')} dir="ltr" className="path-trail">
+        <nav ref={this.trail} aria-label={this.translate('location')} dir="ltr" className="path-trail"
+          data-panes={panes}>
           {crumbs(path).map(renderCrumb)}
         </nav>
-        <IconButton icon="pencil" label={this.translate('editPath')} onClick={app.edit} />
+        <IconButton icon="pencil" label={this.translate('editPath')} onClick={this.edit} />
       </>
     );
+  }
+
+  /** Turns the trail into a field. */
+  @bind
+  private edit(): void {
+    this.resolve(appToken).edit(this.props.pane);
   }
 
   /** A long path shows its end. */
   componentDidMount(): void {
     super.componentDidMount();
+    window.addEventListener('resize', this.scrollToEnd);
     this.scrollToEnd();
   }
 
+  /** Stops following the window. */
+  componentWillUnmount(): void {
+    super.componentWillUnmount();
+    window.removeEventListener('resize', this.scrollToEnd);
+  }
+
   /** A changed path shows its end too. */
-  componentDidUpdate(previous: object): void {
+  componentDidUpdate(previous: { pane: number }): void {
     super.componentDidUpdate(previous);
     this.scrollToEnd();
   }
 
   /** Scrolls the trail to the shown folder. */
+  @bind
   private scrollToEnd(): void {
     const element = this.trail.current;
     if (element) element.scrollLeft = element.scrollWidth;

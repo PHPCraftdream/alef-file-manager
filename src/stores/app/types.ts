@@ -11,8 +11,8 @@ export interface AppState {
   error: string;
   /** An action that did not work out. */
   notice: Notice | null;
-  /** Whether the path is being typed. */
-  editing: boolean;
+  /** The pane whose path is being typed, if any. */
+  editing: number | null;
   /** Whether the settings of the tree are open. */
   configuring: boolean;
 }

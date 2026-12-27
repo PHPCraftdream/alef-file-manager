@@ -18,7 +18,7 @@ function tell(draft: AppState, notice: Notice | null): void {
 }
 
 /** Starts or ends the typing of the path. */
-function type(draft: AppState, editing: boolean): void {
+function type(draft: AppState, editing: number | null): void {
   draft.editing = editing;
 }
 
@@ -31,7 +31,7 @@ function configure(draft: AppState, configuring: boolean): void {
 export class AppStore extends Carburetor<AppState> {
   /** Starts quiet. */
   constructor() {
-    super({ window: null, error: '', notice: null, editing: false, configuring: false });
+    super({ window: null, error: '', notice: null, editing: null, configuring: false });
   }
 
   /** Shows a failure. */
@@ -51,16 +51,15 @@ export class AppStore extends Carburetor<AppState> {
     this.update(tell, null);
   }
 
-  /** Starts typing the path. */
-  @bind
-  edit(): void {
-    this.update(type, true);
+  /** Starts typing the path of a pane. */
+  edit(pane: number): void {
+    this.update(type, pane);
   }
 
   /** Stops typing the path. */
   @bind
   endEdit(): void {
-    this.update(type, false);
+    this.update(type, null);
   }
 
   /** Opens or closes the settings of the tree. */
