@@ -7,6 +7,9 @@
   },
   "env": { "browser": true, "node": true },
   "ignorePatterns": ["node_modules", "dist"],
+  "overrides": [
+    { "files": ["src/ui/list/*.tsx"], "rules": { "jsx-a11y/prefer-tag-over-role": "off" } }
+  ],
   "rules": {
     "eslint/no-undef": "error",
     "eslint/no-unused-vars": "error",

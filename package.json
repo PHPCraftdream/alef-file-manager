@@ -7,10 +7,12 @@
   "type": "module",
   "engines": { "node": ">=22.12.0" },
   "scripts": {
+    "link:runtime": "node scripts/link-runtime.mjs",
     "dev": "rsbuild dev",
     "build": "rsbuild build",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --config .oxlintrc.json src --max-warnings 0"
+    "lint": "oxlint --config .oxlintrc.json src --max-warnings 0",
+    "test": "node --experimental-strip-types --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@alef-runtime/api": "0.1.0",
