@@ -10,9 +10,9 @@ import { ChoiceGroup, type Choice } from '#src/ui/common/ChoiceGroup.tsx';
 import { IconButton } from '#src/ui/common/IconButton.tsx';
 
 const VIEWS: readonly Choice[] = [
-  { value: 'table', label: 'viewTable' },
-  { value: 'list', label: 'viewList' },
-  { value: 'icons', label: 'viewIcons' },
+  { value: 'table', label: 'viewTable', icon: 'table' },
+  { value: 'list', label: 'viewList', icon: 'rows' },
+  { value: 'icons', label: 'viewIcons', icon: 'tiles' },
 ];
 
 const COLUMNS: readonly Choice[] = [
@@ -35,16 +35,17 @@ export class ViewControls extends AppComponent<{ pane: number }> {
       <div className="view-bar">
         {split && <bdi className="pane-title" title={path}>{nameOf(path)}</bdi>}
         <ChoiceGroup legend={this.translate('view')} choices={VIEWS} chosen={[shown.view]} onChoose={this.look}
-          inline />
-        {this.renderOrder(shown.sort.column, shown.sort.descending)}
+          inline bare />
+        {this.renderOrder(shown.sort.column, shown.sort.descending, split)}
       </div>
     );
   }
 
   /** The column to order by and the direction. */
-  private renderOrder(column: SortColumn, descending: boolean) {
+  private renderOrder(column: SortColumn, descending: boolean, short: boolean) {
     return (
-      <ChoiceGroup legend={this.translate('sortBy')} choices={COLUMNS} chosen={[column]} onChoose={this.order} inline>
+      <ChoiceGroup legend={this.translate('sortBy')} choices={COLUMNS} chosen={[column]} onChoose={this.order} inline
+        bare={short}>
         <IconButton icon={descending ? 'descending' : 'ascending'} onClick={this.reverse}
           label={this.translate(descending ? 'descending' : 'ascending')} />
       </ChoiceGroup>

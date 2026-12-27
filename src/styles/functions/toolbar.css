@@ -20,7 +20,7 @@
   }
 
   .path-trail {
-    @apply shape-fill type-nowrap layout-row layout-grow layout-clip tone-neutral-plain;
+    @apply shape-field shape-fill type-nowrap layout-row layout-grow layout-clip tone-surface-page;
   }
 
   .crumb-item {
@@ -48,15 +48,20 @@
   }
 
   .view-bar {
-    @apply shape-bar type-small layout-wrap layout-wide layout-fixed tone-surface-raised;
+    @apply shape-bar type-small layout-wrap layout-middle layout-gap layout-fixed tone-surface-raised;
   }
 
+  /* One segmented control: a name and its choices in a common frame. */
   .view-group {
-    @apply shape-group layout-row layout-snug tone-neutral-plain;
+    @apply shape-segments layout-row layout-snug tone-surface-page;
+  }
+
+  .group-label {
+    @apply shape-cell type-small type-nowrap tone-neutral-subtle;
   }
 
   .choice-button {
-    @apply shape-button type-base layout-center layout-fixed focus-ring behavior-click effect-dim tone-control-soft;
+    @apply shape-segment type-base layout-center layout-fixed focus-ring behavior-click effect-dim tone-control-soft;
 
     &[aria-pressed='true'] {
       @apply tone-accent-soft;

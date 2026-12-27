@@ -6,7 +6,7 @@ import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { FileIcon } from '#src/ui/common/FileIcon.tsx';
 
 /** The columns of one row of the table. */
-export class TableCells extends AppComponent<{ entry: Entry }> {
+export class TableCells extends AppComponent<{ entry: Entry; narrow: boolean }> {
   /** Draws name, size, type and date. */
   render() {
     const { kind, name, hidden, size, modified } = this.props.entry;
@@ -17,7 +17,7 @@ export class TableCells extends AppComponent<{ entry: Entry }> {
           <bdi className="file-name" data-hidden={hidden}>{name}</bdi>
         </span>
         <span role="gridcell" className="size-cell" dir="ltr">{kind === 'file' ? formatSize(size) : ''}</span>
-        <span role="gridcell" className="kind-cell">{this.typeName()}</span>
+        {!this.props.narrow && <span role="gridcell" className="kind-cell">{this.typeName()}</span>}
         <span role="gridcell" className="date-cell" dir="ltr">{formatDate(modified)}</span>
       </>
     );

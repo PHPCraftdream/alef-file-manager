@@ -17,7 +17,7 @@ export class HeaderCell extends AppComponent<{ pane: number; column: SortColumn 
       <span role="columnheader" aria-sort={direction}
         className={column === 'name' ? 'name-column' : column === 'size' ? 'size-column'
           : column === 'type' ? 'kind-column' : 'date-column'}>
-        <button type="button" className="header-button" onClick={this.order}>
+        <button type="button" className={column === 'size' ? 'number-button' : 'header-button'} onClick={this.order}>
           {this.translate(column)}
           {sorted && <span aria-hidden="true" className="sort-mark">{sort.descending ? ' ▼' : ' ▲'}</span>}
         </button>

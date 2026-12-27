@@ -5,14 +5,16 @@ import { HeaderCell } from './HeaderCell.tsx';
 
 const COLUMNS: readonly SortColumn[] = ['name', 'size', 'type', 'modified'];
 
+const NARROW_COLUMNS: readonly SortColumn[] = COLUMNS.filter((column) => column !== 'type');
+
 /** The names of the columns of the table. */
-export class ColumnHeader extends AppComponent<{ pane: number; scrollbar: number }> {
+export class ColumnHeader extends AppComponent<{ pane: number; scrollbar: number; narrow: boolean }> {
   /** Draws the header row, as wide as the rows below it. */
   render() {
     return (
       <div role="rowgroup" className="header-group" style={{ paddingInlineEnd: this.props.scrollbar }}>
         <div role="row" aria-rowindex={1} className="header-row">
-          {COLUMNS.map(this.renderColumn)}
+          {(this.props.narrow ? NARROW_COLUMNS : COLUMNS).map(this.renderColumn)}
         </div>
       </div>
     );

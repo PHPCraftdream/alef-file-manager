@@ -14,6 +14,8 @@ import { TableCells } from './TableCells.tsx';
 
 export interface FileItemProps {
   pane: number;
+  /** Whether the pane has no room for every column. */
+  narrow: boolean;
   entry: Entry;
   index: number;
   view: ViewKind;
@@ -39,7 +41,8 @@ export class FileItem extends AppComponent<FileItemProps> {
         aria-selected={selected} data-mark={mark}
         className={view === 'icons' ? 'file-tile' : 'file-row'} style={style} onClick={this.pick}
         onDoubleClick={this.open} onAuxClick={this.aside}>
-        {view === 'table' ? <TableCells entry={this.props.entry} /> : this.renderName(view === 'icons')}
+        {view === 'table' ? <TableCells entry={this.props.entry} narrow={this.props.narrow} />
+          : this.renderName(view === 'icons')}
       </div>
     );
   }

@@ -10,6 +10,7 @@ import type { Listed } from '#src/stores/folder/Listing.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { Scrollbar } from '#src/ui/common/Scrollbar.tsx';
 import { ColumnHeader } from './items/ColumnHeader.tsx';
 import { FileItem, type FileItemProps } from './items/FileItem.tsx';
 import { followList, type Shown } from './behavior/followList.ts';
@@ -32,6 +33,9 @@ function markOf(selected: boolean, cursor: boolean): FileItemProps['mark'] {
   if (cursor) return selected ? 'marked' : 'cursor';
   return selected ? 'selected' : 'none';
 }
+
+/** Below this width the table has no room for the type of an entry. */
+const NARROW = 620;
 
 const NOTHING: Picked = { selected: new Set<string>(), cursor: null };
 
@@ -62,9 +66,15 @@ export class FileView extends AppComponent<{ pane: number }, State> {
         aria-busy={!current || folder.status === 'reading'} aria-rowcount={listing.rows.length + 1}
         aria-activedescendant={cursor >= 0 ? `row-${pane}-${cursor}` : undefined} className="file-grid"
         onKeyDown={this.press}>
-        {view === 'table' && <ColumnHeader pane={pane} scrollbar={this.state.scrollbar} />}
-        <div ref={this.body} role="rowgroup" className="grid-body" onScroll={this.scroll}>
-          {this.renderItems(listing, selection, view)}
+        {view === 'table' && (
+          <ColumnHeader pane={pane} scrollbar={this.state.scrollbar} narrow={this.state.width < NARROW} />
+        )}
+        <div role="presentation" className="scroll-box">
+          <div ref={this.body} role="rowgroup" className="grid-body" onScroll={this.scroll}>
+            {this.renderItems(listing, selection, view)}
+          </div>
+          <Scrollbar top={this.state.scrollTop} view={this.state.height} onScroll={this.scrollTo}
+            total={Math.ceil(listing.rows.length / geometry.columns) * geometry.rowHeight} />
         </div>
       </div>
     );
@@ -84,7 +94,7 @@ export class FileView extends AppComponent<{ pane: number }, State> {
         <FileItem key={entry.path} pane={this.props.pane} entry={entry} index={index} view={view}
           selected={selected} mark={markOf(selected, selection.cursor === entry.path)}
           left={(index % columns) * itemWidth} top={Math.floor(index / columns) * rowHeight} width={itemWidth}
-          height={rowHeight} />,
+          height={rowHeight} narrow={this.state.width < NARROW} />,
       );
     }
     return <div role="presentation" className="grid-canvas" style={{ height: count * rowHeight }}>{items}</div>;
@@ -143,6 +153,15 @@ export class FileView extends AppComponent<{ pane: number }, State> {
     if (last.width !== width || last.height !== height || last.scrollbar !== scrollbar) {
       this.setState({ width, height, scrollbar });
     }
+  }
+
+  /** The bar moves the list. */
+  @bind
+  private scrollTo(top: number): void {
+    const element = this.body.current;
+    if (!element) return;
+    element.scrollTop = top;
+    this.setState({ scrollTop: element.scrollTop });
   }
 
   /** The list was scrolled. */

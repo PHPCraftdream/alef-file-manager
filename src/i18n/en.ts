@@ -20,6 +20,7 @@ export default {
   freeSpace: '{{free}} free of {{total}}',
   language: 'Language',
   files: 'Files',
+  shown: 'Show',
   name: 'Name',
   size: 'Size',
   type: 'Type',

@@ -20,6 +20,7 @@ export default {
   freeSpace: 'Свободно {{free}} из {{total}}',
   language: 'Язык',
   files: 'Файлы',
+  shown: 'Показывать',
   name: 'Имя',
   size: 'Размер',
   type: 'Тип',

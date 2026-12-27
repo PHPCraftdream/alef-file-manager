@@ -20,6 +20,8 @@ export class TabItem extends AppComponent<{ id: string }> {
     const chosen = active === id;
     return (
       <div role="presentation" className="tab-item" data-active={chosen} onAuxClick={this.middle}>
+        {chosen && <span aria-hidden="true" className="tab-mark" />}
+        <Glyph icon="folder" />
         <button type="button" role="tab" aria-selected={chosen} title={paths.join('\n')} className="tab-title"
           onClick={this.activate}>
           <bdi className="tab-name">{paths.map(nameOf).join(' | ')}</bdi>

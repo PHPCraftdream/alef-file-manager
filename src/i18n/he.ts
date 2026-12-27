@@ -20,6 +20,7 @@ export default {
   freeSpace: '{{free}} פנויים מתוך {{total}}',
   language: 'שפה',
   files: 'קבצים',
+  shown: 'הצגה',
   name: 'שם',
   size: 'גודל',
   type: 'סוג',

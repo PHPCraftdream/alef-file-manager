@@ -20,7 +20,7 @@ export class ListSwitches extends AppComponent {
     const listed = [foldersFirst ? 'foldersFirst' : '', showHidden ? 'showHidden' : ''];
     return (
       <>
-        <ChoiceGroup legend={this.translate('files')} choices={SWITCHES} chosen={listed} onChoose={this.flip}
+        <ChoiceGroup legend={this.translate('shown')} choices={SWITCHES} chosen={listed} onChoose={this.flip}
           inline />
         <IconButton icon={split ? 'maximize' : 'split'} label={this.translate(split ? 'unsplit' : 'split')}
           onClick={this.resolve(tabsToken).split} />

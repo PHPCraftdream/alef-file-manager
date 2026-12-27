@@ -4,6 +4,7 @@ import { appToken } from '#src/stores/app/appToken.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
+import { IconButton } from '#src/ui/common/IconButton.tsx';
 import { CrumbButton } from './CrumbButton.tsx';
 import { PathField } from './PathField.tsx';
 
@@ -22,7 +23,7 @@ export class PathBar extends AppComponent {
         <nav ref={this.trail} aria-label={this.translate('location')} dir="ltr" className="path-trail">
           {crumbs(path).map(renderCrumb)}
         </nav>
-        <button type="button" className="text-button" onClick={app.edit}>{this.translate('editPath')}</button>
+        <IconButton icon="pencil" label={this.translate('editPath')} onClick={app.edit} />
       </>
     );
   }

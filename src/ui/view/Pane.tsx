@@ -22,7 +22,8 @@ export class Pane extends AppComponent<{ pane: number }> {
     return (
       // The pane only notes where the pointer and the focus are; its controls handle them.
       /* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- it takes no action of its own */
-      <div className="pane-box" data-focus={chosen} onFocus={this.take} onMouseDownCapture={this.take}>
+      <div className="pane-box" onFocus={this.take} onMouseDownCapture={this.take}>
+        {chosen && <span aria-hidden="true" className="pane-mark" />}
         <ViewControls pane={pane} />
         <div className={failed ? 'hidden-panel' : 'view-panel'}>
           <FileView pane={pane} />

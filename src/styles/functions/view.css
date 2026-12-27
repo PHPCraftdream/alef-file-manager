@@ -6,10 +6,10 @@
   /* One folder of a tab; in a split tab the line on top marks the one that takes the commands. */
   .pane-box {
     @apply shape-pane layout-column layout-grow layout-anchor layout-clip tone-surface-page;
+  }
 
-    &[data-focus='true'] {
-      @apply tone-accent-outline;
-    }
+  .pane-mark {
+    @apply shape-mark layout-crest tone-accent-solid;
   }
 
   .pane-title {
@@ -45,7 +45,7 @@
   }
 
   .file-grid {
-    @apply shape-fill layout-column layout-grow focus-ring tone-neutral-plain;
+    @apply shape-fill layout-column layout-grow focus-quiet tone-neutral-plain;
   }
 
   .header-group {
@@ -58,6 +58,10 @@
 
   .header-button {
     @apply shape-top type-cut type-start layout-clip layout-grow focus-ring behavior-click tone-control-soft;
+  }
+
+  .number-button {
+    @apply shape-top type-cut type-end layout-clip layout-grow focus-ring behavior-click tone-control-soft;
   }
 
   .name-column {
@@ -78,6 +82,18 @@
 
   .sort-mark {
     @apply layout-fixed tone-neutral-subtle;
+  }
+
+  .scroll-box {
+    @apply shape-fill layout-column layout-grow layout-anchor layout-clip tone-neutral-plain;
+  }
+
+  .scroll-track {
+    @apply shape-track layout-rail behavior-still tone-neutral-plain;
+  }
+
+  .scroll-thumb {
+    @apply shape-thumb layout-slider behavior-still tone-neutral-solid;
   }
 
   .grid-body {

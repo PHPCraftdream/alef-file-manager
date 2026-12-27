@@ -7,7 +7,11 @@
 }
 
 @utility shape-pane {
-  @apply min-w-0 border-t-2 border-s;
+  @apply min-w-0 border-s;
+}
+
+@utility shape-choices {
+  @apply mt-2 p-1 rounded-lg border;
 }
 
 @utility shape-full {
@@ -23,7 +27,7 @@
 }
 
 @utility shape-title {
-  @apply h-10 border-b;
+  @apply h-10 ps-2;
 }
 
 @utility shape-line {
@@ -51,7 +55,7 @@
 }
 
 @utility shape-logo {
-  @apply h-5 w-5 rounded-sm;
+  @apply h-5 w-5 me-2 rounded-sm;
 }
 
 @utility shape-icon {
@@ -68,10 +72,6 @@
 
 @utility shape-side {
   @apply border-e p-2;
-}
-
-@utility shape-group {
-  @apply p-0 me-3;
 }
 
 @utility shape-cell {
@@ -99,7 +99,27 @@
 }
 
 @utility shape-tab {
-  @apply h-8 max-w-52 min-w-0 rounded-t-md;
+  @apply h-9 w-48 min-w-0 ps-2 pe-1 rounded-t-lg border border-b-0;
+}
+
+@utility shape-mark {
+  @apply h-0.5 rounded-full;
+}
+
+@utility shape-segments {
+  @apply h-9 px-1 rounded-lg border;
+}
+
+@utility shape-segment {
+  @apply h-7 px-2 rounded-md;
+}
+
+@utility shape-track {
+  @apply w-3;
+}
+
+@utility shape-thumb {
+  @apply w-2 rounded-full;
 }
 
 @utility shape-pad {
@@ -112,10 +132,6 @@
 
 @utility shape-above {
   @apply mt-4;
-}
-
-@utility shape-bottom {
-  @apply mt-auto pt-3;
 }
 
 @utility shape-section {
@@ -146,6 +162,10 @@
   @apply flex items-center;
 }
 
+@utility layout-tabs {
+  @apply flex items-end;
+}
+
 @utility layout-strip {
   @apply flex items-stretch;
 }
@@ -160,6 +180,10 @@
 
 @utility layout-wrap {
   @apply flex flex-wrap;
+}
+
+@utility layout-middle {
+  @apply items-center;
 }
 
 @utility layout-snug {
@@ -192,6 +216,22 @@
 
 @utility layout-scroll {
   @apply overflow-y-auto overflow-x-hidden;
+}
+
+@utility layout-self {
+  @apply self-center;
+}
+
+@utility layout-crest {
+  @apply absolute inset-x-2 top-0;
+}
+
+@utility layout-rail {
+  @apply absolute inset-y-0 end-0;
+}
+
+@utility layout-slider {
+  @apply absolute end-0.5;
 }
 
 @utility layout-anchor {
@@ -248,6 +288,11 @@
 
 @utility motion-mirror {
   @apply rtl:-scale-x-100;
+}
+
+/* The list always has the focus: its cursor row shows where the keys go. */
+@utility focus-quiet {
+  @apply outline-none;
 }
 
 @utility focus-ring {
