@@ -3,12 +3,9 @@
     @apply shape-side shape-fill layout-column layout-fixed tone-surface-raised;
   }
 
+  /* It stands level with the tabs and, like the room beside them, drags the window. */
   .side-header {
-    @apply layout-row layout-between layout-fixed tone-neutral-plain;
-  }
-
-  .side-title {
-    @apply shape-cell type-small type-cut layout-clip tone-neutral-subtle;
+    @apply shape-head layout-row layout-fixed tone-neutral-plain;
   }
 
   .settings-panel {
