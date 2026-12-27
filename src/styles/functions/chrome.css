@@ -97,6 +97,18 @@
     @apply shape-button type-base type-start focus-ring behavior-click effect-dim tone-control-soft;
   }
 
+  .menu-copy {
+    @apply shape-entry layout-column type-start focus-ring behavior-click tone-control-soft;
+  }
+
+  .menu-name {
+    @apply type-base layout-block tone-neutral-plain;
+  }
+
+  .menu-hint {
+    @apply type-small type-cut layout-block layout-clip tone-neutral-subtle;
+  }
+
   .dialog-layer {
     @apply layout-modal tone-frame-soft;
   }
