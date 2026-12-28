@@ -5,7 +5,7 @@
 
   /* It stands level with the tabs and, like the room beside them, drags the window. */
   .side-header {
-    @apply shape-head layout-row layout-fixed tone-neutral-plain;
+    @apply shape-head shape-line layout-row layout-fixed tone-surface-raised;
   }
 
   .settings-panel {
@@ -13,7 +13,12 @@
   }
 
   .side-scroll {
-    @apply shape-fill layout-grow layout-scroll tone-neutral-plain;
+    @apply shape-gutter-end shape-fill layout-grow layout-scroll tone-neutral-plain;
+  }
+
+  /* The line above the first section is the one under the header: it does not scroll. */
+  .lead-section {
+    @apply shape-lead tone-surface-raised;
   }
 
   .tree-section {

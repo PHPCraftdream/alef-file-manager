@@ -1,5 +1,6 @@
 import { bind } from '@react-carburetor/core';
 import type { Volume } from '@alef-runtime/api/types';
+import type { ReactNode } from 'react';
 import { nameOf } from '#src/logic/files/paths/nameOf.ts';
 import { formatSize } from '#src/logic/view/format/formatSize.ts';
 import type { KnownPlace } from '#src/native/desktop/knownPlaces.ts';
@@ -8,6 +9,11 @@ import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { ScrollArea } from './ScrollArea.tsx';
 import { TreeNode } from './TreeNode.tsx';
+
+interface Section {
+  title: string;
+  items: ReactNode[];
+}
 
 /** Keeps a number readable inside a sentence of the other direction. */
 function isolated(text: string): string {
@@ -20,22 +26,22 @@ export class TreeRoots extends AppComponent {
   render() {
     const settings = this.useCarburetor(this.resolve(settingsToken));
     const { places, volumes } = this.useCarburetor(this.resolve(placesToken));
-    return (
-      <ScrollArea>
-        {settings.showPlaces && this.renderSection('places', places.map(this.renderPlace))}
-        {settings.showPinned && settings.pinned.length > 0
-          && this.renderSection('pinned', settings.pinned.map(this.renderPinned))}
-        {settings.showDisks && this.renderSection('disks', volumes.map(this.renderVolume))}
-      </ScrollArea>
-    );
+    const sections: Section[] = [];
+    if (settings.showPlaces) sections.push({ title: 'places', items: places.map(this.renderPlace) });
+    if (settings.showPinned && settings.pinned.length > 0) {
+      sections.push({ title: 'pinned', items: settings.pinned.map(this.renderPinned) });
+    }
+    if (settings.showDisks) sections.push({ title: 'disks', items: volumes.map(this.renderVolume) });
+    return <ScrollArea>{sections.map(this.renderSection)}</ScrollArea>;
   }
 
   /** A titled list of roots. */
-  private renderSection(title: string, items: readonly unknown[]) {
+  @bind
+  private renderSection({ title, items }: Section, at: number) {
     return (
-      <nav aria-label={this.translate(title)} className="tree-section">
+      <nav key={title} aria-label={this.translate(title)} className={at === 0 ? 'lead-section' : 'tree-section'}>
         <p className="section-title">{this.translate(title)}</p>
-        <ul className="tree-list">{items as never}</ul>
+        <ul className="tree-list">{items}</ul>
       </nav>
     );
   }

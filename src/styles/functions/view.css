@@ -82,11 +82,15 @@
   }
 
   .scroll-box {
-    @apply shape-fill layout-column layout-grow layout-anchor layout-clip tone-neutral-plain;
+    @apply shape-breath shape-fill layout-column layout-grow layout-anchor layout-clip tone-neutral-plain;
   }
 
   .scroll-track {
     @apply shape-track layout-rail behavior-still tone-neutral-plain;
+  }
+
+  .scroll-track-flush {
+    @apply shape-track layout-rail-flush behavior-still tone-neutral-plain;
   }
 
   .scroll-thumb {
