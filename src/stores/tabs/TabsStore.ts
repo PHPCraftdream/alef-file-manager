@@ -6,7 +6,6 @@ import { goBack } from '#src/logic/nav/history/goBack.ts';
 import { goForward } from '#src/logic/nav/history/goForward.ts';
 import { visit } from '#src/logic/nav/history/visit.ts';
 import type { History } from '#src/logic/nav/history/types.ts';
-import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import { Selection } from '#src/logic/view/selection/Selection.ts';
 import { newPane } from './newPane.ts';
 import { newTab } from './newTab.ts';
@@ -58,9 +57,9 @@ function order(draft: TabsState, sort: Sort): void {
   focused(draft).sort = sort;
 }
 
-/** Replaces the view of the focused pane. */
-function look(draft: TabsState, view: ViewKind): void {
-  focused(draft).view = view;
+/** Changes how the focused pane shows its folder. */
+function look(draft: TabsState, patch: Partial<Look>): void {
+  Object.assign(focused(draft), patch);
 }
 
 /** Gives the commands to another pane of the active tab. */
@@ -198,7 +197,7 @@ export class TabsStore extends Carburetor<TabsState> {
   }
 
   /** Shows the folder of the tab in another way. */
-  setView(view: ViewKind): void {
-    if (this.current()) this.update(look, view);
+  restyle(patch: Partial<Omit<Look, 'sort'>>): void {
+    if (this.current()) this.update(look, patch);
   }
 }

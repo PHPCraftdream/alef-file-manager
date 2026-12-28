@@ -8,13 +8,18 @@ import { anchorScroll } from '#src/logic/view/scroll/anchorScroll.ts';
 import { thumbOf } from '#src/logic/view/scroll/thumbOf.ts';
 import { rowPool } from '#src/logic/view/scroll/rowPool.ts';
 import { revealScroll } from '#src/logic/view/scroll/revealScroll.ts';
-import { virtualRange } from '#src/logic/view/scroll/virtualRange.ts';
+import { Layout } from '#src/logic/view/layout/Layout.ts';
 import { moveIndex, type Move } from '#src/logic/view/selection/moveIndex.ts';
 import { select } from '#src/logic/view/selection/select.ts';
 import { Selection } from '#src/logic/view/selection/Selection.ts';
 import { typeAhead } from '#src/logic/view/selection/typeAhead.ts';
 
 const rows = ['a', 'b', 'c', 'd'].map((name) => ({ name, path: name }));
+
+/** A list without headings, of rows 28 pixels tall. */
+function plain(count: number, columns = 1): Layout {
+  return new Layout([{ start: null, first: 0, count }], { columns, rowHeight: 28, headingHeight: 0 });
+}
 
 /** The selected paths in order. */
 function picked(selection: Selection): string[] {
@@ -31,14 +36,14 @@ test('single, toggle and range selection', () => {
 });
 
 test('navigation keys stay inside the list, sideways too in a grid', () => {
-  const move: Move = { key: 'ArrowDown', index: -1, count: 4, page: 2, columns: 1, rtl: false };
+  const move: Move = { key: 'ArrowDown', index: -1, page: 2, rtl: false, layout: plain(4) };
   assert.equal(moveIndex(move), 0);
   assert.equal(moveIndex({ ...move, key: 'PageDown', index: 3 }), 3);
   assert.equal(moveIndex({ ...move, key: 'PageUp', index: 1 }), 0);
   assert.equal(moveIndex({ ...move, key: 'End', index: 0 }), 3);
   assert.equal(moveIndex({ ...move, key: 'ArrowRight', index: 0 }), null);
-  assert.equal(moveIndex({ ...move, key: 'Home', count: 0 }), null);
-  const grid = { ...move, columns: 3, count: 10, index: 4 };
+  assert.equal(moveIndex({ ...move, key: 'Home', layout: plain(0) }), null);
+  const grid = { ...move, layout: plain(10, 3), index: 4 };
   assert.equal(moveIndex(grid), 7);
   assert.equal(moveIndex({ ...grid, key: 'ArrowRight' }), 5);
   assert.equal(moveIndex({ ...grid, key: 'ArrowRight', rtl: true }), 3);
@@ -54,18 +59,19 @@ test('typing jumps to a name, a repeated letter cycles', () => {
 });
 
 test('only the rows in view are rendered, of 100 000 too', () => {
-  const view = { scrollTop: 0, height: 280, rowHeight: 28, count: 100_000 };
-  assert.deepEqual(virtualRange(view, 2), { first: 0, end: 12 });
-  assert.deepEqual(virtualRange({ ...view, scrollTop: 2_800_000 }, 2), { first: 99_988, end: 100_000 });
-  assert.equal(revealScroll(20, view), 308);
-  assert.equal(revealScroll(0, { ...view, scrollTop: 100 }), 0);
+  const layout = plain(100_000);
+  assert.deepEqual(layout.slice(0, 280, 2), { first: 0, end: 12, headings: [] });
+  assert.deepEqual(layout.slice(2_800_000, 280, 2), { first: 99_988, end: 100_000, headings: [] });
+  assert.equal(revealScroll(layout.spanOf(20), 0, 280), 308);
+  assert.equal(revealScroll(layout.spanOf(0), 100, 280), 0);
 });
 
 test('an update keeps the first visible entry in place', () => {
   const after = [{ path: 'new' }, ...rows];
-  assert.equal(anchorScroll(rows, after, { scrollTop: 30, rowHeight: 28, columns: 1 }), 58);
-  assert.equal(anchorScroll(rows, after, { scrollTop: 0, rowHeight: 28, columns: 1 }), 0);
-  assert.equal(anchorScroll(rows, after, { scrollTop: 30, rowHeight: 28, columns: 2 }), 30);
+  const was = { rows, layout: plain(4) };
+  assert.equal(anchorScroll(was, { rows: after, layout: plain(5) }, 30), 58);
+  assert.equal(anchorScroll(was, { rows: after, layout: plain(5) }, 0), 0);
+  assert.equal(anchorScroll({ rows, layout: plain(4, 2) }, { rows: after, layout: plain(5, 2) }, 30), 30);
 });
 
 test('a view decides how many entries stand in a row', () => {
@@ -92,10 +98,10 @@ test('the thumb of a scrollbar follows the place in the list', () => {
 });
 
 test('the rows on screen fit their pool, so a scrolled list reuses them', () => {
-  const view = { height: 600, rowHeight: 28, count: 10_000 };
-  const pool = rowPool(view.height, view.rowHeight, 1);
+  const layout = plain(10_000);
+  const pool = rowPool(600, 28, 1);
   for (const scrollTop of [0, 1, 27, 5_003, 279_400]) {
-    const { first, end } = virtualRange({ ...view, scrollTop });
+    const { first, end } = layout.slice(scrollTop, 600);
     assert.ok(end - first <= pool, `${end - first} rows in a pool of ${pool}`);
   }
 });

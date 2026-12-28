@@ -17,6 +17,27 @@
     @apply shape-fill layout-column layout-grow tone-neutral-plain;
   }
 
+  .beside-panel {
+    @apply shape-fill layout-strip layout-grow tone-neutral-plain;
+  }
+
+  .rule-upright {
+    @apply shape-upright layout-fixed layout-tall tone-surface-page;
+  }
+
+  .rule-level {
+    @apply shape-level layout-fixed tone-surface-page;
+  }
+
+  /* The name of a period over its rows. */
+  .group-row {
+    @apply layout-banner tone-neutral-plain;
+  }
+
+  .group-name {
+    @apply shape-inset type-heading tone-neutral-subtle;
+  }
+
   .hidden-panel {
     @apply layout-none tone-neutral-plain;
   }

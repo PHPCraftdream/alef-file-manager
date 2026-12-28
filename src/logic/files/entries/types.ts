@@ -1,3 +1,5 @@
+import type { GroupBy } from '#src/logic/files/groups/types.ts';
+
 export type EntryKind = 'file' | 'dir' | 'symlink' | 'other';
 
 export interface Entry {
@@ -21,4 +23,5 @@ export interface Arrangement {
   showHidden: boolean;
   foldersFirst: boolean;
   sort: Sort;
+  group: GroupBy;
 }

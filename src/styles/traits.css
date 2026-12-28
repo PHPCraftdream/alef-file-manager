@@ -60,6 +60,14 @@
   @apply pt-2;
 }
 
+@utility shape-upright {
+  @apply border-s;
+}
+
+@utility shape-level {
+  @apply border-t;
+}
+
 @utility shape-footer {
   @apply px-4 py-1 border-t;
 }
@@ -284,6 +292,10 @@
   @apply absolute inset-y-0 end-0;
 }
 
+@utility layout-banner {
+  @apply absolute inset-x-0 flex items-end;
+}
+
 @utility layout-slider {
   @apply absolute end-0.5;
 }
@@ -326,6 +338,10 @@
 
 @utility type-base {
   @apply text-sm;
+}
+
+@utility type-heading {
+  @apply text-xs font-semibold whitespace-nowrap;
 }
 
 @utility type-small {

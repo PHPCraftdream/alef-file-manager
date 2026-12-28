@@ -92,7 +92,8 @@ export class Wiring extends AppComponent {
     const { showHidden, foldersFirst } = this.resolve(settingsToken).getData();
     folderTokens.forEach((token, index) => {
       const pane = paneOf(this.resolve(tabsToken).getData(), index);
-      if (pane) this.resolve(token).arrange({ showHidden, foldersFirst, sort: { ...pane.sort } });
+      if (!pane) return;
+      this.resolve(token).arrange({ showHidden, foldersFirst, group: pane.group, sort: { ...pane.sort } });
     });
   }
 

@@ -1,3 +1,4 @@
+import { groupEntries } from '#src/logic/files/groups/groupEntries.ts';
 import { sortEntries } from './sortEntries.ts';
 import type { Arrangement, Entry } from './types.ts';
 
@@ -8,5 +9,6 @@ function isShown(entry: Entry): boolean {
 
 /** The entries to list, in their order. */
 export function arrangeEntries(entries: readonly Entry[], arrangement: Arrangement): Entry[] {
-  return sortEntries(arrangement.showHidden ? entries : entries.filter(isShown), arrangement);
+  const shown = arrangement.showHidden ? entries : entries.filter(isShown);
+  return groupEntries(sortEntries(shown, arrangement), arrangement.group, arrangement.sort);
 }

@@ -33,7 +33,9 @@ function watched(draft: FolderState, watching: boolean): void {
 export class FolderStore extends Carburetor<FolderState, { loaded: Loaded }> {
   #wanted = '';
   #entries: readonly Entry[] = [];
-  #arrangement: Arrangement = { showHidden: false, foldersFirst: true, sort: { column: 'name', descending: false } };
+  #arrangement: Arrangement = {
+    showHidden: false, foldersFirst: true, group: 'none', sort: { column: 'name', descending: false },
+  };
   #controller: AbortController | null = null;
   #cancelTimer: (() => void) | null = null;
   #running = false;
@@ -81,7 +83,7 @@ export class FolderStore extends Carburetor<FolderState, { loaded: Loaded }> {
 
   /** The entries as the arrangement asks. */
   #list(): Listing {
-    return new Listing(arrangeEntries(this.#entries, this.#arrangement));
+    return new Listing(arrangeEntries(this.#entries, this.#arrangement), this.#arrangement.group);
   }
 
   /** Gives up the folder that was wanted. */

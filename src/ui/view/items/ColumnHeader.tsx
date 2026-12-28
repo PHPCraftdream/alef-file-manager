@@ -1,5 +1,6 @@
 import { bind } from '@react-carburetor/core';
 import type { SortColumn } from '#src/logic/files/entries/types.ts';
+import type { Part } from '#src/stores/folder/types.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { HeaderCell } from './HeaderCell.tsx';
 
@@ -8,7 +9,7 @@ const COLUMNS: readonly SortColumn[] = ['name', 'size', 'type', 'modified'];
 const NARROW_COLUMNS: readonly SortColumn[] = COLUMNS.filter((column) => column !== 'type');
 
 /** The names of the columns of the table. */
-export class ColumnHeader extends AppComponent<{ pane: number; scrollbar: number; narrow: boolean }> {
+export class ColumnHeader extends AppComponent<{ pane: number; part: Part; scrollbar: number; narrow: boolean }> {
   /** Draws the header row, as wide as the rows below it. */
   render() {
     return (
@@ -23,6 +24,6 @@ export class ColumnHeader extends AppComponent<{ pane: number; scrollbar: number
   /** The header of one column. */
   @bind
   private renderColumn(column: SortColumn) {
-    return <HeaderCell key={column} pane={this.props.pane} column={column} />;
+    return <HeaderCell key={column} pane={this.props.pane} part={this.props.part} column={column} />;
   }
 }

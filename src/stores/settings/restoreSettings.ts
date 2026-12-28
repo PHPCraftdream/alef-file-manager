@@ -1,6 +1,8 @@
 import type { Settings } from './types.ts';
 
 const VIEWS: readonly unknown[] = ['table', 'list', 'icons'];
+const GROUPS: readonly unknown[] = ['none', 'day', 'week', 'month'];
+const PARTS: readonly unknown[] = ['mixed', 'beside', 'stacked'];
 const COLUMNS: readonly unknown[] = ['name', 'size', 'type', 'modified'];
 const LANGUAGES: readonly unknown[] = ['en', 'ru', 'he'];
 
@@ -11,6 +13,8 @@ function fits(key: keyof Settings, value: unknown, fallback: unknown): boolean {
   if (key === 'language') return LANGUAGES.includes(value);
   if (key === 'theme') return THEMES.includes(value);
   if (key === 'view') return VIEWS.includes(value);
+  if (key === 'group') return GROUPS.includes(value);
+  if (key === 'parts') return PARTS.includes(value);
   if (key === 'sort') {
     const sort = value as { column?: unknown; descending?: unknown } | null | undefined;
     return !!sort && COLUMNS.includes(sort.column) && typeof sort.descending === 'boolean';
