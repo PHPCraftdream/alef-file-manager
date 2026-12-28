@@ -151,9 +151,10 @@ export class FileView extends AppComponent<{ pane: number }, State> {
   private measure(): void {
     const element = this.body.current;
     if (!element) return;
-    const width = element.clientWidth;
+    // The rows live on the canvas, which stands clear of the edges of the list.
+    const width = element.firstElementChild?.clientWidth ?? element.clientWidth;
     const height = element.clientHeight;
-    const scrollbar = element.offsetWidth - width;
+    const scrollbar = element.offsetWidth - element.clientWidth;
     const last = this.state;
     if (last.width !== width || last.height !== height || last.scrollbar !== scrollbar) {
       this.setState({ width, height, scrollbar });

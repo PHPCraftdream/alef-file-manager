@@ -18,7 +18,7 @@
   }
 
   .title-drag {
-    @apply shape-name layout-grow layout-tall layout-clip type-small type-start type-cut focus-ring behavior-still tone-neutral-subtle;
+    @apply shape-inset shape-fill layout-grow layout-tall layout-clip type-small type-start type-cut focus-ring behavior-still tone-neutral-subtle;
   }
 
   .title-logo {
@@ -50,7 +50,7 @@
   }
 
   .link-button {
-    @apply shape-chip type-underline focus-ring behavior-click tone-control-soft;
+    @apply shape-entry type-underline focus-ring behavior-click tone-control-soft;
   }
 
   .status-bar {

@@ -50,31 +50,31 @@
   }
 
   .header-row {
-    @apply layout-row tone-neutral-subtle;
+    @apply shape-lane layout-row tone-neutral-subtle;
   }
 
   .header-button {
-    @apply shape-top type-cut type-start layout-clip layout-grow focus-ring behavior-click tone-control-soft;
+    @apply shape-top shape-inset shape-item type-cut type-start layout-clip layout-grow focus-ring behavior-click tone-control-soft;
   }
 
   .number-button {
-    @apply shape-top type-cut type-end layout-clip layout-grow focus-ring behavior-click tone-control-soft;
+    @apply shape-top shape-inset shape-item type-cut type-end layout-clip layout-grow focus-ring behavior-click tone-control-soft;
   }
 
   .name-column {
-    @apply shape-name layout-strip layout-grow tone-neutral-subtle;
+    @apply shape-fill layout-strip layout-grow tone-neutral-subtle;
   }
 
   .size-column {
-    @apply shape-size shape-cell layout-strip layout-fixed tone-neutral-subtle;
+    @apply shape-size layout-strip layout-fixed tone-neutral-subtle;
   }
 
   .kind-column {
-    @apply shape-kind shape-cell layout-strip layout-fixed tone-neutral-subtle;
+    @apply shape-kind layout-strip layout-fixed tone-neutral-subtle;
   }
 
   .date-column {
-    @apply shape-date shape-cell layout-strip layout-fixed tone-neutral-subtle;
+    @apply shape-date layout-strip layout-fixed tone-neutral-subtle;
   }
 
   .sort-mark {
@@ -98,7 +98,7 @@
   }
 
   .grid-canvas {
-    @apply layout-anchor tone-neutral-plain;
+    @apply shape-lane layout-anchor tone-neutral-plain;
   }
 
   .file-row {
@@ -134,7 +134,7 @@
   }
 
   .name-cell {
-    @apply shape-name layout-row layout-grow layout-clip tone-neutral-plain;
+    @apply shape-inset shape-fill layout-row layout-grow layout-clip tone-neutral-plain;
   }
 
   .tile-cell {
@@ -158,15 +158,15 @@
   }
 
   .size-cell {
-    @apply shape-size type-end shape-cell type-cut layout-clip layout-fixed tone-neutral-plain;
+    @apply shape-size type-end shape-inset type-cut layout-clip layout-fixed tone-neutral-plain;
   }
 
   .kind-cell {
-    @apply shape-kind shape-cell type-cut layout-clip layout-fixed tone-neutral-plain;
+    @apply shape-kind shape-inset type-cut layout-clip layout-fixed tone-neutral-plain;
   }
 
   .date-cell {
-    @apply shape-date shape-cell type-cut layout-clip layout-fixed tone-neutral-plain;
+    @apply shape-date shape-inset type-cut layout-clip layout-fixed tone-neutral-plain;
   }
 
   .small-icon {

@@ -47,7 +47,7 @@
 }
 
 @utility shape-footer {
-  @apply px-3 py-1 border-t;
+  @apply px-4 py-1 border-t;
 }
 
 @utility shape-title {
@@ -59,7 +59,7 @@
 }
 
 @utility shape-note {
-  @apply px-3 py-1;
+  @apply px-4 py-1;
 }
 
 @utility shape-chip {
@@ -102,12 +102,14 @@
   @apply h-10;
 }
 
-@utility shape-cell {
+/* Text never touches the edge of what is painted: the inset belongs to the element that paints it. */
+@utility shape-inset {
   @apply px-2;
 }
 
-@utility shape-name {
-  @apply px-3 min-w-0;
+/* The list stands clear of its pane: a gutter of 8 px, and at the end room for the scrollbar. */
+@utility shape-lane {
+  @apply ms-2 me-5;
 }
 
 @utility shape-size {

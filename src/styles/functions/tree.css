@@ -21,7 +21,7 @@
   }
 
   .section-title {
-    @apply shape-cell type-small tone-neutral-subtle;
+    @apply shape-inset type-small tone-neutral-subtle;
   }
 
   .tree-list {
@@ -45,7 +45,7 @@
   }
 
   .tree-link {
-    @apply shape-top shape-fill type-start layout-grow layout-clip focus-ring behavior-click tone-neutral-plain;
+    @apply shape-top shape-inset shape-fill type-start layout-grow layout-clip focus-ring behavior-click tone-neutral-plain;
   }
 
   .tree-label {
