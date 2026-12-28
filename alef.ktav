@@ -49,6 +49,13 @@ permissions: {
         env: []
     }
 }
+fileTypes: [
+    {
+        extension: alefproject
+        description: Alef File Manager project
+        argument: project
+    }
+]
 arguments: {
     options: [
         {

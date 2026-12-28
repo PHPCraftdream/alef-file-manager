@@ -139,4 +139,5 @@ export default {
   save: 'Сохранить',
   projectFailed: 'Это не файл проекта или он не читается ({{code}}).',
   projectNotSaved: 'Проект не сохранён ({{code}}).',
+  projectNotLinked: 'Проект сохранён, но двойным щелчком он открываться не будет ({{code}}).',
 };
