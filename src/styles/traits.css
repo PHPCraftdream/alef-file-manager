@@ -46,8 +46,22 @@
   @apply px-2 py-1 border-b;
 }
 
+/* A scrolled area keeps 4 px of air to what does not scroll. */
+@utility shape-breath {
+  @apply my-1;
+}
+
+/* Room for a bar that stands at the very end of its area. */
+@utility shape-gutter-end {
+  @apply pe-3;
+}
+
+@utility shape-lead {
+  @apply pt-2;
+}
+
 @utility shape-footer {
-  @apply px-3 py-1 border-t;
+  @apply px-4 py-1 border-t;
 }
 
 @utility shape-title {
@@ -59,7 +73,7 @@
 }
 
 @utility shape-note {
-  @apply px-3 py-1;
+  @apply px-4 py-1;
 }
 
 @utility shape-chip {
@@ -102,12 +116,14 @@
   @apply h-10;
 }
 
-@utility shape-cell {
+/* Text never touches the edge of what is painted: the inset belongs to the element that paints it. */
+@utility shape-inset {
   @apply px-2;
 }
 
-@utility shape-name {
-  @apply px-3 min-w-0;
+/* The list stands clear of its pane: a gutter of 8 px, and at the end room for the scrollbar. */
+@utility shape-lane {
+  @apply ms-2 me-5;
 }
 
 @utility shape-size {
@@ -261,6 +277,11 @@
 /* The outer 8 px of the window resize it, so the bar stands clear of them. */
 @utility layout-rail {
   @apply absolute inset-y-0 end-2;
+}
+
+/* Inside a panel with a padding of its own the bar needs no further distance. */
+@utility layout-rail-flush {
+  @apply absolute inset-y-0 end-0;
 }
 
 @utility layout-slider {

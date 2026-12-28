@@ -7,6 +7,8 @@ export interface ScrollbarProps {
   view: number;
   total: number;
   onScroll: (top: number) => void;
+  /** Whether the bar stands at the very end of its area. */
+  flush?: boolean;
 }
 
 /** The bar Servo does not draw: a thumb that shows the place in a list and drags it. */
@@ -24,7 +26,8 @@ export class Scrollbar extends AntiHookComponent<ScrollbarProps> {
     return (
       // The keys scroll the list itself; the bar is for the pointer.
       /* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- hidden from assistive tools */
-      <div aria-hidden="true" className="scroll-track" onPointerDown={this.page}>
+      <div aria-hidden="true" className={this.props.flush ? 'scroll-track-flush' : 'scroll-track'}
+        onPointerDown={this.page}>
         <div className="scroll-thumb" style={{ top: thumb.offset, height: thumb.size }} onPointerDown={this.start}
           onPointerMove={this.move} onPointerUp={this.stop} />
       </div>

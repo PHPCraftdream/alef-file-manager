@@ -36,7 +36,7 @@
   }
 
   .crumb-button {
-    @apply shape-chip focus-ring behavior-click tone-control-soft;
+    @apply shape-entry focus-ring behavior-click tone-control-soft;
   }
 
   .crumb-name {
@@ -61,7 +61,7 @@
   }
 
   .group-label {
-    @apply shape-cell type-small type-nowrap tone-neutral-subtle;
+    @apply shape-inset type-small type-nowrap tone-neutral-subtle;
   }
 
   .choice-button {

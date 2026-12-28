@@ -20,7 +20,7 @@ export class ScrollArea extends AntiHookComponent<{ children: ReactNode }, State
     return (
       <div className="scroll-box">
         <div ref={this.body} className="side-scroll" onScroll={this.measure}>{this.props.children}</div>
-        <Scrollbar top={top} view={view} total={total} onScroll={this.scrollTo} />
+        <Scrollbar top={top} view={view} total={total} onScroll={this.scrollTo} flush />
       </div>
     );
   }
