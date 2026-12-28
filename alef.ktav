@@ -56,5 +56,10 @@ arguments: {
             type: string
             description: The folder the file manager opens first; the home folder when omitted
         }
+        {
+            name: project
+            type: string
+            description: A project file whose tabs are opened instead of the start folder
+        }
     ]
 }

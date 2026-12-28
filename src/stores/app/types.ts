@@ -1,7 +1,7 @@
 import type { WindowState } from '#src/native/window.ts';
 
 export interface Notice {
-  key: 'openDenied' | 'openFailed' | 'transferFailed';
+  key: 'openDenied' | 'openFailed' | 'transferFailed' | 'projectFailed' | 'projectNotSaved';
   code: string;
 }
 
@@ -17,7 +17,8 @@ export interface FolderMenu {
 /** A window of its own over the application. */
 export type Dialog =
   | { kind: 'newFolder'; parent: string; pane: number; open: boolean }
-  | { kind: 'properties'; path: string };
+  | { kind: 'properties'; path: string }
+  | { kind: 'saveProject' };
 
 export interface AppState {
   menu: FolderMenu | null;
@@ -29,6 +30,8 @@ export interface AppState {
   notice: Notice | null;
   /** The pane whose path is being typed, if any. */
   editing: number | null;
+  /** The name of the open project, empty without one. */
+  project: string;
   /** Whether the settings of the tree are open. */
   configuring: boolean;
 }

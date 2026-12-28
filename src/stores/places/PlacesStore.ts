@@ -1,12 +1,14 @@
 import { Carburetor, bind } from '@react-carburetor/core';
 import type { Volume } from '@alef-runtime/api/types';
 import { knownPlaces, type KnownPlace } from '#src/native/desktop/knownPlaces.ts';
+import { listProjects, type ProjectFile } from '#src/native/prefs/projects/list.ts';
 import { listVolumes } from '#src/native/fs/listVolumes.ts';
 import { watchVolumes } from '#src/native/fs/watchVolumes.ts';
 
 export interface PlacesState {
   places: KnownPlace[];
   volumes: Volume[];
+  projects: ProjectFile[];
 }
 
 /** Takes the well-known folders. */
@@ -17,6 +19,11 @@ function name(draft: PlacesState, places: KnownPlace[]): void {
 /** Takes the disks. */
 function mount(draft: PlacesState, volumes: Volume[]): void {
   draft.volumes = volumes;
+}
+
+/** Takes the saved projects. */
+function shelve(draft: PlacesState, projects: ProjectFile[]): void {
+  draft.projects = projects;
 }
 
 /** Whether the folder is the home one. */
@@ -34,7 +41,7 @@ export class PlacesStore extends Carburetor<PlacesState, { unmounted: string }> 
 
   /** Starts empty. */
   constructor() {
-    super({ places: [], volumes: [] });
+    super({ places: [], volumes: [], projects: [] });
   }
 
   /** Asks the system once and follows the disks. */
@@ -55,7 +62,20 @@ export class PlacesStore extends Carburetor<PlacesState, { unmounted: string }> 
   @bind
   refresh(): void {
     const mine = ++this.#generation;
+    this.listProjects();
     void listVolumes(this.signal).then(this.mounted.bind(this, mine)).catch(keep);
+  }
+
+  /** Asks for the saved projects again. */
+  @bind
+  listProjects(): void {
+    void listProjects().then(this.shelved).catch(keep);
+  }
+
+  /** The answer about the projects. */
+  @bind
+  private shelved(projects: ProjectFile[]): void {
+    this.update(shelve, projects);
   }
 
   /** The answer about the folders. */

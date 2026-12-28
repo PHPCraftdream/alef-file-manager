@@ -1,4 +1,5 @@
 import type { Entry } from '#src/logic/files/entries/types.ts';
+import { SUFFIX } from '#src/logic/project/suffix.ts';
 import { errorCode } from '#src/native/desktop/errorCode.ts';
 import { openFile } from '#src/native/desktop/openFile.ts';
 import { leadsToFolder } from '#src/native/fs/leadsToFolder.ts';
@@ -25,6 +26,10 @@ export async function openEntry(entry: Entry, target: Target): Promise<void> {
   target.app.dismiss();
   if (entry.kind === 'dir') {
     enter(entry.path, target);
+    return;
+  }
+  if (entry.name.endsWith(SUFFIX)) {
+    target.app.ask(entry.path);
     return;
   }
   try {

@@ -129,4 +129,12 @@ export default {
   month10: 'October {{year}}',
   month11: 'November {{year}}',
   month12: 'December {{year}}',
+  projects: 'Projects',
+  saveProject: 'Save project…',
+  projectName: 'Project',
+  projectWhere: 'Kept in Documents, folder Alef Projects.',
+  projectReplaces: 'A project of this name will be replaced.',
+  save: 'Save',
+  projectFailed: 'Not a project file, or it cannot be read ({{code}}).',
+  projectNotSaved: 'The project was not saved ({{code}}).',
 };

@@ -6,10 +6,12 @@ import { goBack } from '#src/logic/nav/history/goBack.ts';
 import { goForward } from '#src/logic/nav/history/goForward.ts';
 import { visit } from '#src/logic/nav/history/visit.ts';
 import type { History } from '#src/logic/nav/history/types.ts';
+import type { ProjectTab } from '#src/logic/project/types.ts';
 import { Selection } from '#src/logic/view/selection/Selection.ts';
 import { newPane } from './newPane.ts';
 import { newTab } from './newTab.ts';
 import { paneOf } from './paneOf.ts';
+import { tabsOf } from './tabsOf.ts';
 import type { Look, Pane, Tab, TabsState } from './types.ts';
 
 /** Puts a new tab after the active one. */
@@ -60,6 +62,21 @@ function order(draft: TabsState, sort: Sort): void {
 /** Changes how the focused pane shows its folder. */
 function look(draft: TabsState, patch: Partial<Look>): void {
   Object.assign(focused(draft), patch);
+}
+
+/** Puts saved tabs in place of the open ones. */
+function load(draft: TabsState, saved: readonly ProjectTab[], active: number): void {
+  const tabs = tabsOf(saved, draft.serial);
+  draft.serial += tabs.length;
+  draft.tabs = {};
+  for (const tab of tabs) draft.tabs[tab.id] = tab;
+  draft.order = tabs.map(idOf);
+  draft.active = draft.order[active];
+}
+
+/** The id of the tab. */
+function idOf({ id }: Tab): string {
+  return id;
 }
 
 /** Gives the commands to another pane of the active tab. */
@@ -125,6 +142,11 @@ export class TabsStore extends Carburetor<TabsState> {
   /** Opens a folder in a new tab. */
   open(path: string, style: Look, activate = true): void {
     this.update(insert, newTab(`tab-${this.data.serial + 1}`, path, style), activate);
+  }
+
+  /** Opens the saved tabs in place of the open ones. */
+  reopen(saved: readonly ProjectTab[], active: number): void {
+    this.update(load, saved, active);
   }
 
   /** Closes a tab; the last one stays. */

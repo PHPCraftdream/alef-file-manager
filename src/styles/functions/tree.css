@@ -61,6 +61,14 @@
     @apply type-small type-cut layout-block layout-clip tone-neutral-subtle;
   }
 
+  .project-link {
+    @apply shape-entry shape-full type-start layout-block layout-clip focus-ring behavior-click tone-control-soft;
+
+    &[data-active='true'] {
+      @apply tone-picked-row;
+    }
+  }
+
   .tree-unpin {
     @apply shape-toggle layout-center layout-fixed focus-ring behavior-click tone-control-soft;
   }
