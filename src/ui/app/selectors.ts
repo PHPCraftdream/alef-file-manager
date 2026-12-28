@@ -9,8 +9,8 @@ const pathOf = (state: TReadonly<TabsState>, index?: number): string =>
 
 /** The order of a pane of the shown tab, as one comparable word. */
 const orderOf = (state: TReadonly<TabsState>, index: number): string => {
-  const sort = paneOf(state, index)?.sort;
-  return sort ? `${sort.column} ${sort.descending}` : '';
+  const pane = paneOf(state, index);
+  return pane ? `${pane.sort.column} ${pane.sort.descending} ${pane.group}` : '';
 };
 
 export const selectors = {

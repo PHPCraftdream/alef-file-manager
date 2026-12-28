@@ -24,7 +24,7 @@ function names(entries: readonly Entry[]): string[] {
 
 /** An arrangement ordered by the column. */
 function by(column: SortColumn, descending = false, patch: Partial<Arrangement> = {}): Arrangement {
-  return { showHidden: false, foldersFirst: true, sort: { column, descending }, ...patch };
+  return { showHidden: false, foldersFirst: true, group: 'none', sort: { column, descending }, ...patch };
 }
 
 test('names are ordered naturally and without case', () => {

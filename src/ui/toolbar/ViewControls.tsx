@@ -1,7 +1,7 @@
 import { bind } from '@react-carburetor/core';
 import type { SortColumn } from '#src/logic/files/entries/types.ts';
-import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
+import type { Settings } from '#src/stores/settings/types.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
@@ -21,7 +21,20 @@ const COLUMNS: readonly Choice[] = [
   { value: 'modified', label: 'modified' },
 ];
 
-/** The view and the order of one pane. */
+const GROUPS: readonly Choice[] = [
+  { value: 'none', label: 'groupNone' },
+  { value: 'day', label: 'groupDay' },
+  { value: 'week', label: 'groupWeek' },
+  { value: 'month', label: 'groupMonth' },
+];
+
+const PARTS: readonly Choice[] = [
+  { value: 'mixed', label: 'partsMixed', icon: 'mixed' },
+  { value: 'beside', label: 'partsBeside', icon: 'beside' },
+  { value: 'stacked', label: 'partsStacked', icon: 'stacked' },
+];
+
+/** The view, the order and the grouping of one pane. */
 export class ViewControls extends AppComponent<{ pane: number }> {
   /** Draws the groups of choices; a split pane leaves the name of the order out. */
   render() {
@@ -34,6 +47,10 @@ export class ViewControls extends AppComponent<{ pane: number }> {
         <ChoiceGroup legend={this.translate('view')} choices={VIEWS} chosen={[shown.view]} onChoose={this.look}
           inline bare />
         {this.renderOrder(shown.sort.column, shown.sort.descending, split)}
+        <ChoiceGroup legend={this.translate('groupBy')} choices={GROUPS} chosen={[shown.group]} onChoose={this.group}
+          inline bare={split} />
+        <ChoiceGroup legend={this.translate('parts')} choices={PARTS} chosen={[shown.parts]} onChoose={this.parts}
+          inline bare />
       </div>
     );
   }
@@ -56,11 +73,28 @@ export class ViewControls extends AppComponent<{ pane: number }> {
     return tabs;
   }
 
-  /** Changes the view of the pane and of the tabs to come. */
+  /** Changes how the pane, and the tabs to come, show a folder. */
+  private restyle<K extends 'view' | 'group' | 'parts'>(key: K, value: Settings[K]): void {
+    this.here().restyle({ [key]: value });
+    this.resolve(settingsToken).change(key, value);
+  }
+
+  /** Another view. */
   @bind
   private look(view: string): void {
-    this.here().setView(view as ViewKind);
-    this.resolve(settingsToken).change('view', view as ViewKind);
+    this.restyle('view', view as Settings['view']);
+  }
+
+  /** Another grouping. */
+  @bind
+  private group(group: string): void {
+    this.restyle('group', group as Settings['group']);
+  }
+
+  /** Folders and files together or apart. */
+  @bind
+  private parts(parts: string): void {
+    this.restyle('parts', parts as Settings['parts']);
   }
 
   /** Orders by the column; the chosen one turns around. */

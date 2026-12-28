@@ -1,6 +1,8 @@
 import type { Language } from '#src/i18n/types.ts';
 import type { Sort } from '#src/logic/files/entries/types.ts';
+import type { GroupBy } from '#src/logic/files/groups/types.ts';
 import type { ViewKind } from '#src/logic/view/geometry/types.ts';
+import type { Parts } from '#src/stores/tabs/types.ts';
 
 export type Theme = 'dark' | 'light' | 'contrast';
 
@@ -9,9 +11,11 @@ export interface Settings {
   theme: Theme;
   showHidden: boolean;
   foldersFirst: boolean;
-  /** The view and the order a new tab starts with. */
+  /** The view, the order and the grouping a new tab starts with. */
   view: ViewKind;
   sort: Sort;
+  group: GroupBy;
+  parts: Parts;
   sidebar: boolean;
   sidebarWidth: number;
   showPlaces: boolean;

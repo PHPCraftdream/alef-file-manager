@@ -9,6 +9,8 @@ export function defaultSettings(): Settings {
     foldersFirst: true,
     view: 'table',
     sort: { column: 'name', descending: false },
+    group: 'none',
+    parts: 'mixed',
     sidebar: true,
     sidebarWidth: 224,
     showPlaces: true,

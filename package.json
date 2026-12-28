@@ -17,7 +17,7 @@
     "debug": "npm run package && node scripts/start.mjs --grant allow",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --config .oxlintrc.json src tests --max-warnings 0 && carburetor-lint --deny-warnings --check-suppressions src tests && carburetor-lint --deny-warnings src tests",
-    "test": "node --experimental-strip-types --test \"tests/*.test.ts\""
+    "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
     "@alef-runtime/api": "0.1.0",

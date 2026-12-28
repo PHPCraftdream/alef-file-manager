@@ -2,6 +2,7 @@ import { bind } from '@react-carburetor/core';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
+import type { Parts } from '#src/stores/tabs/types.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { NavButtons } from '#src/ui/toolbar/NavButtons.tsx';
 import { PathBar } from '#src/ui/toolbar/PathBar.tsx';
@@ -18,7 +19,9 @@ export class Pane extends AppComponent<{ pane: number }> {
     const state = this.useCarburetor(this.resolve(tabsToken));
     const tab = state.tabs[state.active];
     const chosen = (tab?.panes.length ?? 0) > 1 && tab?.focus === pane;
-    const current = folder.path === paneOf(state, pane)?.history.current.path;
+    const shown = paneOf(state, pane);
+    const current = folder.path === shown?.history.current.path;
+    const parts = shown?.parts ?? 'mixed';
     const failed = current && folder.status === 'error';
     return (
       // The pane only notes where the pointer and the focus are; its controls handle them.
@@ -30,11 +33,24 @@ export class Pane extends AppComponent<{ pane: number }> {
           <PathBar pane={pane} />
         </div>
         <ViewControls pane={pane} />
-        <div className={failed ? 'hidden-panel' : 'view-panel'}>
-          <FileView pane={pane} />
+        <div className={failed ? 'hidden-panel' : parts === 'beside' ? 'beside-panel' : 'view-panel'}>
+          {this.renderLists(parts)}
         </div>
         {failed && <ErrorPanel code={folder.error} pane={pane} />}
       </div>
+    );
+  }
+
+  /** One list, or the folders and the files each in its half. */
+  private renderLists(parts: Parts) {
+    const { pane } = this.props;
+    if (parts === 'mixed') return <FileView key="all" pane={pane} part="all" />;
+    return (
+      <>
+        <FileView key="dirs" pane={pane} part="dirs" />
+        <span aria-hidden="true" className={parts === 'beside' ? 'rule-upright' : 'rule-level'} />
+        <FileView key="files" pane={pane} part="files" />
+      </>
     );
   }
 

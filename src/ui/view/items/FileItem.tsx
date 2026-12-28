@@ -7,6 +7,7 @@ import { select } from '#src/logic/view/selection/select.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
 import { openEntry } from '#src/stores/app/openEntry.ts';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
+import type { Part } from '#src/stores/folder/types.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { FileIcon } from '#src/ui/common/FileIcon.tsx';
@@ -14,6 +15,8 @@ import { TableCells } from './TableCells.tsx';
 
 export interface FileItemProps {
   pane: number;
+  /** Which entries the list of the item shows. */
+  part: Part;
   /** Whether the pane has no room for every column. */
   narrow: boolean;
   entry: Entry;
@@ -37,7 +40,7 @@ export class FileItem extends AppComponent<FileItemProps> {
       // The grid holds the focus and handles the keys for its rows.
       /* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
          -- the grid has the focus and the keys */
-      <div role="row" id={`row-${this.props.pane}-${index}`} aria-rowindex={index + 2}
+      <div role="row" id={`row-${this.props.pane}-${this.props.part}-${index}`} aria-rowindex={index + 2}
         aria-selected={selected} data-mark={mark}
         className={view === 'icons' ? 'file-tile' : 'file-row'} style={style} onClick={this.pick}
         onDoubleClick={this.open} onAuxClick={this.aside}>
@@ -61,7 +64,7 @@ export class FileItem extends AppComponent<FileItemProps> {
   /** Selects with the pointer. */
   @bind
   private pick(event: MouseEvent): void {
-    const { listing } = this.resolve(folderTokens[this.props.pane]).getData();
+    const listing = this.resolve(folderTokens[this.props.pane]).getData().listing.part(this.props.part);
     const mode = modeOf(event);
     this.resolve(tabsToken).select((selection) => select(selection, listing.rows, this.props.index, mode));
   }

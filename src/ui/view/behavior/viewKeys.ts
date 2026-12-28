@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import type { Entry } from '#src/logic/files/entries/types.ts';
+import type { Layout } from '#src/logic/view/layout/Layout.ts';
 import { modeOf } from '#src/logic/view/selection/modeOf.ts';
 import { moveIndex } from '#src/logic/view/selection/moveIndex.ts';
 import { select } from '#src/logic/view/selection/select.ts';
@@ -17,7 +18,7 @@ export interface Typed {
 
 export interface KeyContext extends Target {
   listing: Listed;
-  columns: number;
+  layout: Layout;
   /** Rows in one page. */
   page: number;
   /** What was typed to find a name. */
@@ -71,10 +72,10 @@ function movingMode(event: KeyboardEvent): SelectMode {
 /** A key pressed in the list; `true` when the list took it. */
 export function viewKeys(event: KeyboardEvent, context: KeyContext): boolean {
   if (event.altKey) return false;
-  const { listing, columns, page } = context;
+  const { listing, layout, page } = context;
   const index = listing.indexOf(context.tabs.current()?.selection.cursor ?? null);
   const rtl = document.documentElement.dir === 'rtl';
-  const target = moveIndex({ key: event.key, index, count: listing.rows.length, page, columns, rtl });
+  const target = moveIndex({ key: event.key, index, page, rtl, layout });
   if (target === null) return act(event, context, index);
   pick(context, target, movingMode(event));
   return true;

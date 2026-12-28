@@ -1,6 +1,9 @@
 import type { Entry } from '#src/logic/files/entries/types.ts';
 import type { Listing } from './Listing.ts';
 
+/** Which entries a list shows. */
+export type Part = 'all' | 'dirs' | 'files';
+
 export type FolderStatus = 'loading' | 'reading' | 'ready' | 'error';
 
 export interface FolderState {
