@@ -2,7 +2,9 @@ import { bind } from '@react-carburetor/core';
 import i18next from 'i18next';
 import { isWithin } from '#src/logic/files/paths/isWithin.ts';
 import { rootFolder } from '#src/native/prefs/rootFolder.ts';
+import { projectArgument } from '#src/native/prefs/projects/argument.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
+import { openProject } from '#src/stores/app/project/open.ts';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import type { Loaded } from '#src/stores/folder/types.ts';
 import { placesToken } from '#src/stores/places/placesToken.ts';
@@ -40,6 +42,7 @@ export class Wiring extends AppComponent {
     const tabs = this.resolve(tabsToken);
     this.useEffect('boot', this.boot, []);
     this.useEvent(settings, 'failed', this.resolve(appToken).fail);
+    this.useEvent(this.resolve(appToken), 'project', this.open);
     this.useEvent(this.resolve(transferToken), 'failed', this.transferFailed);
     this.useEvent(this.resolve(transferToken), 'done', this.refresh);
     this.useEvent(this.resolve(placesToken), 'unmounted', this.unmounted);
@@ -67,9 +70,21 @@ export class Wiring extends AppComponent {
   private async start(): Promise<void> {
     const settings = this.resolve(settingsToken);
     await settings.load();
-    const root = await rootFolder();
-    this.resolve(tabsToken).open(root, settings.getData());
+    const project = await projectArgument();
+    const restored = project !== undefined && (await openProject(project, this.workspace()));
+    if (!restored) this.resolve(tabsToken).open(await rootFolder(), settings.getData());
     this.resolve(placesToken).start();
+  }
+
+  /** The stores a project is restored into. */
+  private workspace() {
+    return { app: this.resolve(appToken), settings: this.resolve(settingsToken), tabs: this.resolve(tabsToken) };
+  }
+
+  /** Opens the project of a file picked in a list or in the side panel. */
+  @bind
+  private open(file: string): void {
+    void openProject(file, this.workspace());
   }
 
   /** Reads the folder of the first pane. */

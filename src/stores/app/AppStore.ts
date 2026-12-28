@@ -2,6 +2,11 @@ import { Carburetor, bind } from '@react-carburetor/core';
 import { nativeWindow, type Unlisten, type WindowState } from '#src/native/window.ts';
 import type { AppState, Dialog, FolderMenu, Notice } from './types.ts';
 
+/** Takes the name of the open project. */
+function title(draft: AppState, project: string): void {
+  draft.project = project;
+}
+
 /** Takes the state of the window. */
 function frame(draft: AppState, state: WindowState): void {
   draft.window = state;
@@ -34,10 +39,13 @@ function configure(draft: AppState, configuring: boolean): void {
 }
 
 /** What belongs to the window itself. */
-export class AppStore extends Carburetor<AppState> {
+export class AppStore extends Carburetor<AppState, { project: string }> {
   /** Starts quiet. */
   constructor() {
-    super({ window: null, error: '', notice: null, editing: null, configuring: false, menu: null, dialog: null });
+    super({
+      window: null, error: '', notice: null, editing: null, project: '', configuring: false, menu: null,
+      dialog: null,
+    });
   }
 
   /** Shows a failure. */
@@ -49,6 +57,16 @@ export class AppStore extends Carburetor<AppState> {
   /** Says that an action did not work out. */
   notify(key: Notice['key'], code: string): void {
     this.update(tell, { key, code });
+  }
+
+  /** Keeps the name of the open project. */
+  remember(project: string): void {
+    this.update(title, project);
+  }
+
+  /** Asks for the project of the file to be opened. */
+  ask(file: string): void {
+    this.emit('project', file);
   }
 
   /** Takes the notice away. */

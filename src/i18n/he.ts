@@ -130,4 +130,12 @@ export default {
   month10: 'אוקטובר {{year}}',
   month11: 'נובמבר {{year}}',
   month12: 'דצמבר {{year}}',
+  projects: 'פרויקטים',
+  saveProject: 'שמירת פרויקט…',
+  projectName: 'פרויקט',
+  projectWhere: 'נשמר במסמכים, בתיקייה Alef Projects.',
+  projectReplaces: 'פרויקט בשם זה יוחלף.',
+  save: 'שמירה',
+  projectFailed: 'זה אינו קובץ פרויקט או שלא ניתן לקרוא אותו ({{code}}).',
+  projectNotSaved: 'הפרויקט לא נשמר ({{code}}).',
 };

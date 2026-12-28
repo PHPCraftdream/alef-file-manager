@@ -131,4 +131,12 @@ export default {
   month10: 'Октябрь {{year}}',
   month11: 'Ноябрь {{year}}',
   month12: 'Декабрь {{year}}',
+  projects: 'Проекты',
+  saveProject: 'Сохранить проект…',
+  projectName: 'Проект',
+  projectWhere: 'Хранится в «Документах», папка Alef Projects.',
+  projectReplaces: 'Проект с этим именем будет заменён.',
+  save: 'Сохранить',
+  projectFailed: 'Это не файл проекта или он не читается ({{code}}).',
+  projectNotSaved: 'Проект не сохранён ({{code}}).',
 };

@@ -1,8 +1,10 @@
 import { bind } from '@react-carburetor/core';
 import type { Volume } from '@alef-runtime/api/types';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { nameOf } from '#src/logic/files/paths/nameOf.ts';
 import { formatSize } from '#src/logic/view/format/formatSize.ts';
+import type { ProjectFile } from '#src/native/prefs/projects/list.ts';
+import { appToken } from '#src/stores/app/appToken.ts';
 import type { KnownPlace } from '#src/native/desktop/knownPlaces.ts';
 import { placesToken } from '#src/stores/places/placesToken.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
@@ -25,9 +27,11 @@ export class TreeRoots extends AppComponent {
   /** Draws the sections that are turned on. */
   render() {
     const settings = this.useCarburetor(this.resolve(settingsToken));
-    const { places, volumes } = this.useCarburetor(this.resolve(placesToken));
+    const { places, volumes, projects } = this.useCarburetor(this.resolve(placesToken));
+    const { project } = this.useCarburetor(this.resolve(appToken));
     const sections: Section[] = [];
     if (settings.showPlaces) sections.push({ title: 'places', items: places.map(this.renderPlace) });
+    sections.push({ title: 'projects', items: this.renderProjects(projects, project) });
     if (settings.showPinned && settings.pinned.length > 0) {
       sections.push({ title: 'pinned', items: settings.pinned.map(this.renderPinned) });
     }
@@ -56,6 +60,49 @@ export class TreeRoots extends AppComponent {
   @bind
   private renderPinned(path: string) {
     return <TreeNode key={path} root={path} path={path} label={nameOf(path)} depth={0} pinned />;
+  }
+
+  /** The saved projects and the way to save one more. */
+  private renderProjects(projects: readonly ProjectFile[], open: string): ReactNode[] {
+    const items: ReactNode[] = [];
+    for (const one of projects) items.push(this.renderProject(one, open));
+    items.push(this.renderSave());
+    return items;
+  }
+
+  /** A saved project; a click opens its tabs. */
+  private renderProject({ name, path }: ProjectFile, open: string) {
+    return (
+      <li key={path} className="tree-item">
+        <button type="button" className="project-link" data-active={name === open} title={path} value={path}
+          onClick={this.openProject}>
+          <bdi className="tree-label">{name}</bdi>
+        </button>
+      </li>
+    );
+  }
+
+  /** The way to save the open tabs. */
+  private renderSave() {
+    return (
+      <li key="save" className="tree-item">
+        <button type="button" className="project-link" title="Ctrl+S" onClick={this.save}>
+          <span className="tree-label">{this.translate('saveProject')}</span>
+        </button>
+      </li>
+    );
+  }
+
+  /** Opens the clicked project. */
+  @bind
+  private openProject(event: MouseEvent<HTMLButtonElement>): void {
+    this.resolve(appToken).ask(event.currentTarget.value);
+  }
+
+  /** Asks the name to save under. */
+  @bind
+  private save(): void {
+    this.resolve(appToken).openDialog({ kind: 'saveProject' });
   }
 
   /** A disk with its free space. */
