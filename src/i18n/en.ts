@@ -137,4 +137,5 @@ export default {
   save: 'Save',
   projectFailed: 'Not a project file, or it cannot be read ({{code}}).',
   projectNotSaved: 'The project was not saved ({{code}}).',
+  projectNotLinked: 'The project is saved, but a double click will not open it ({{code}}).',
 };

@@ -1,7 +1,7 @@
 import type { WindowState } from '#src/native/window.ts';
 
 export interface Notice {
-  key: 'openDenied' | 'openFailed' | 'transferFailed' | 'projectFailed' | 'projectNotSaved';
+  key: 'openDenied' | 'openFailed' | 'transferFailed' | 'projectFailed' | 'projectNotSaved' | 'projectNotLinked';
   code: string;
 }
 

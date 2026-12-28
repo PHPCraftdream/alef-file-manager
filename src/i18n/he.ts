@@ -138,4 +138,5 @@ export default {
   save: 'שמירה',
   projectFailed: 'זה אינו קובץ פרויקט או שלא ניתן לקרוא אותו ({{code}}).',
   projectNotSaved: 'הפרויקט לא נשמר ({{code}}).',
+  projectNotLinked: 'הפרויקט נשמר, אך לחיצה כפולה לא תפתח אותו ({{code}}).',
 };
