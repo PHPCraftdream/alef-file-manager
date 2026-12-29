@@ -25,6 +25,7 @@ const PATHS = {
   tiles: 'M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z',
   ascending: 'M8 13V3M4 7l4-4 4 4',
   descending: 'M8 3v10M4 9l4 4 4-4',
+  group: 'M2 3h9M5 6h9M2 10h9M5 13h9',
 };
 
 export type GlyphName = keyof typeof PATHS;

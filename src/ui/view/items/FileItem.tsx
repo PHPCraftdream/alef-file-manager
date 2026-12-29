@@ -1,6 +1,6 @@
 import { bind } from '@react-carburetor/core';
 import type { MouseEvent } from 'react';
-import type { Entry } from '#src/logic/files/entries/types.ts';
+import type { Entry, SortColumn } from '#src/logic/files/entries/types.ts';
 import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import { modeOf } from '#src/logic/view/selection/modeOf.ts';
 import { select } from '#src/logic/view/selection/select.ts';
@@ -17,8 +17,8 @@ export interface FileItemProps {
   pane: number;
   /** Which entries the list of the item shows. */
   part: Part;
-  /** Whether the pane has no room for every column. */
-  narrow: boolean;
+  /** The columns the table has room for. */
+  columns: readonly SortColumn[];
   entry: Entry;
   index: number;
   view: ViewKind;
@@ -44,7 +44,7 @@ export class FileItem extends AppComponent<FileItemProps> {
         aria-selected={selected} data-mark={mark}
         className={view === 'icons' ? 'file-tile' : 'file-row'} style={style} onClick={this.pick}
         onDoubleClick={this.open} onAuxClick={this.aside}>
-        {view === 'table' ? <TableCells entry={this.props.entry} narrow={this.props.narrow} />
+        {view === 'table' ? <TableCells entry={this.props.entry} columns={this.props.columns} />
           : this.renderName(view === 'icons')}
       </div>
     );

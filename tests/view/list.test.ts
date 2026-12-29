@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { columnsFor } from '#src/logic/view/geometry/columnsFor.ts';
 import { formatDate } from '#src/logic/view/format/formatDate.ts';
 import { formatSize } from '#src/logic/view/format/formatSize.ts';
 import { summarize } from '#src/logic/view/format/summarize.ts';
@@ -95,6 +96,14 @@ test('the thumb of a scrollbar follows the place in the list', () => {
   assert.deepEqual(thumbOf(0, 100, 1000), { size: 32, offset: 0, ratio: 900 / 68 });
   assert.deepEqual(thumbOf(900, 100, 1000), { size: 32, offset: 68, ratio: 900 / 68 });
   assert.deepEqual(thumbOf(50, 200, 300), { size: 133, offset: 34, ratio: 100 / 67 });
+});
+
+test('a narrow table gives up the other columns before the names', () => {
+  assert.deepEqual(columnsFor(700), ['name', 'size', 'type', 'modified']);
+  assert.deepEqual(columnsFor(480), ['name', 'size', 'modified']);
+  assert.deepEqual(columnsFor(340), ['name', 'size']);
+  assert.deepEqual(columnsFor(230), ['name']);
+  assert.deepEqual(columnsFor(0), ['name']);
 });
 
 test('the rows on screen fit their pool, so a scrolled list reuses them', () => {

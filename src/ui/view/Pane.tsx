@@ -6,9 +6,9 @@ import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import type { Parts } from '#src/stores/tabs/types.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { NavButtons } from '#src/ui/toolbar/NavButtons.tsx';
-import { PartsControls } from '#src/ui/toolbar/PartsControls.tsx';
+import { PartsControls } from '#src/ui/toolbar/view/PartsControls.tsx';
 import { PathBar } from '#src/ui/toolbar/PathBar.tsx';
-import { ViewControls } from '#src/ui/toolbar/ViewControls.tsx';
+import { ViewControls } from '#src/ui/toolbar/view/ViewControls.tsx';
 import { ErrorPanel } from './ErrorPanel.tsx';
 import { FileView } from './FileView.tsx';
 
