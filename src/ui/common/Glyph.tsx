@@ -9,7 +9,7 @@ const PATHS = {
   refresh: 'M13 8a5 5 0 1 1-1.6-3.7M12 1.5v3.2H8.8',
   minimize: 'M3 11h10',
   maximize: 'M3 3h10v10H3z',
-  restore: 'M5 3h8v8h-2M3 5h8v8H3z',
+  restore: 'M3 6h7v7H3zM6 6V3h7v7h-3',
   close: 'm4 4 8 8m0-8-8 8',
   plus: 'M8 3v10M3 8h10',
   split: 'M2 3h12v10H2zM8 3v10',
@@ -37,7 +37,8 @@ export class Glyph extends AppComponent<{ icon: GlyphName }> {
     const { theme } = this.useCarburetor(this.resolve(settingsToken));
     const mirrored = icon === 'back' || icon === 'forward' || icon === 'closed';
     return (
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" color={GLYPH_INK[theme]}
+      // Servo keeps the picture of an svg while only its path changes, so another drawing is another element.
+      <svg key={icon} aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" color={GLYPH_INK[theme]}
         className={mirrored ? 'mirrored-glyph' : 'line-glyph'}>
         <path d={PATHS[icon]} fill="none" stroke="currentColor" strokeWidth="1.3" />
       </svg>
