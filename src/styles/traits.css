@@ -18,6 +18,14 @@
   @apply min-w-32 mt-1 p-1 rounded-lg border;
 }
 
+@utility shape-grow {
+  @apply min-w-40;
+}
+
+@utility shape-day {
+  @apply w-28 min-w-0;
+}
+
 @utility shape-entry {
   @apply px-2 py-1 rounded-md;
 }

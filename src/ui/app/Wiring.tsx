@@ -5,6 +5,7 @@ import { copyHalves } from '#src/logic/view/style/copyHalves.ts';
 import { copyStyle } from '#src/logic/view/style/copyStyle.ts';
 import { rootFolder } from '#src/native/prefs/rootFolder.ts';
 import { projectArgument } from '#src/native/prefs/projects/argument.ts';
+import { searchToken } from '#src/search/searchToken.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
 import { openProject } from '#src/stores/app/project/open.ts';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
@@ -51,6 +52,7 @@ export class Wiring extends AppComponent {
     this.useEvent(this.resolve(folderTokens[0]), 'loaded', this.loaded);
     this.useEvent(this.resolve(folderTokens[1]), 'loaded', this.loaded);
     this.useStoreEffect('language', settings, selectors.language, applyLanguage);
+    this.useStoreEffect('tabs', tabs, selectors.open, this.close);
     this.useStoreEffect('theme', settings, selectors.theme, applyTheme);
     this.useStoreEffect('leftOrder', tabs, selectors.leftOrder, this.arrange);
     this.useStoreEffect('rightOrder', tabs, selectors.rightOrder, this.arrange);
@@ -59,6 +61,12 @@ export class Wiring extends AppComponent {
     this.useStoreEffect('right', tabs, selectors.rightPath, this.showRight);
     this.useStoreEffect('focused', tabs, selectors.shownPath, this.reveal);
     this.useStoreEffect('follow', settings, selectors.following, this.reveal);
+  }
+
+  /** A closed search tab ends its search. */
+  @bind
+  private close(open: string): void {
+    this.resolve(searchToken).retain(open.split(' '));
   }
 
   /** Follows the window and opens the first folder. */

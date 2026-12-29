@@ -16,8 +16,8 @@ export interface Target {
 /** Shows a folder in the shown tab or in a new one. */
 function enter(path: string, { tabs, newTab }: Target): void {
   const tab = tabs.current();
-  if (!tab) return;
-  if (newTab) tabs.open(path, tab, false);
+  // From a page there is no list to enter: a visit opens a tab.
+  if (newTab && tab) tabs.open(path, tab, false);
   else tabs.visit(path);
 }
 

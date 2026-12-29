@@ -16,7 +16,7 @@ import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 /** The actions in their groups. */
 const GROUPS: readonly (readonly string[])[] = [
   ['menuWindowsPath', 'menuUnixPath', 'menuRootedPath'],
-  ['menuNewTab', 'menuBeside', 'menuPin'],
+  ['menuNewTab', 'menuBeside', 'menuSearch', 'menuPin'],
   ['menuNewFolder', 'menuNewFolderEnter'],
   ['menuCopy', 'menuCut', 'menuPaste'],
   ['menuProperties'],
@@ -31,7 +31,7 @@ const SPELLINGS: Record<string, (path: string) => string> = {
 
 /** The size the menu takes, to keep it inside the window. */
 const WIDTH = 264;
-const HEIGHT = 488;
+const HEIGHT = 520;
 
 /** What can be done with one folder of the path. */
 export class SegmentMenu extends AppComponent<FolderMenu> {
@@ -123,6 +123,7 @@ export class SegmentMenu extends AppComponent<FolderMenu> {
     const spell = SPELLINGS[action];
     if (spell) this.copyPath(spell(this.props.path));
     else if (action === 'menuNewTab' || action === 'menuBeside') this.open(action === 'menuBeside');
+    else if (action === 'menuSearch') this.resolve(tabsToken).openSearch(this.props.path);
     else if (action === 'menuPin') this.resolve(settingsToken).pin(this.props.path);
     else if (action === 'menuCopy') this.put('copy');
     else if (action === 'menuCut') this.put('cut');

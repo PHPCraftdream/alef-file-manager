@@ -20,6 +20,8 @@ const orderOf = (state: TReadonly<TabsState>, index: number): string => {
 };
 
 export const selectors = {
+  /** The open tabs as one comparable word. */
+  open: (state: TReadonly<TabsState>): string => state.order.join(' '),
   /** The language of the interface. */
   language: (settings: TReadonly<Settings>): string => settings.language,
   /** The colours of the interface. */
