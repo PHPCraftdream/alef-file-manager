@@ -43,6 +43,18 @@ test('a file that is not a project is refused, a bad part of one is dropped', ()
   assert.deepEqual([project?.active, project?.sidebarWidth], [0, 224]);
 });
 
+test('the settings tab is left out of a project, and the tab before it counts as shown', () => {
+  const tabs = {
+    one: { id: 'one', focus: 0, panes: [pane('/one')] },
+    two: { id: 'two', focus: 0, panes: [pane('/two')] },
+    set: { id: 'set', focus: 0, panes: [], page: 'settings' as const },
+    three: { id: 'three', focus: 0, panes: [pane('/three')] },
+  };
+  const state = { order: ['one', 'two', 'set', 'three'], active: 'set', tabs, serial: 4 };
+  const project = readProject(projectText(state, defaultSettings()));
+  assert.deepEqual([project?.tabs.length, project?.active], [3, 1]);
+});
+
 test('a project name keeps what a file name may hold', () => {
   assert.equal(fileName('  Work: a/b?  '), 'Work ab');
   assert.equal(fileName('..'), '');

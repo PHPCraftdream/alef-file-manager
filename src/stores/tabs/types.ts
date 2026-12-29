@@ -17,7 +17,9 @@ export interface Pane extends Look {
 
 export interface Tab {
   id: string;
-  /** One list, or two side by side. */
+  /** A page in place of the lists. */
+  page?: 'settings';
+  /** One list, or two side by side; none on a page. */
   panes: Pane[];
   /** The pane that takes the commands. */
   focus: number;

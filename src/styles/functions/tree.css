@@ -8,10 +8,6 @@
     @apply shape-head shape-line layout-row layout-fixed tone-surface-raised;
   }
 
-  .settings-panel {
-    @apply shape-bar type-small layout-column layout-snug layout-fixed tone-surface-raised;
-  }
-
   .side-scroll {
     @apply shape-gutter-end shape-fill layout-grow layout-scroll tone-neutral-plain;
   }

@@ -1,4 +1,5 @@
 import { bind } from '@react-carburetor/core';
+import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { IconButton } from '#src/ui/common/IconButton.tsx';
@@ -10,14 +11,20 @@ export class TabBar extends AppComponent {
   render() {
     const { order, tabs, active } = this.useCarburetor(this.resolve(tabsToken));
     const split = (tabs[active]?.panes.length ?? 0) > 1;
+    const { sidebar } = this.useCarburetor(this.resolve(settingsToken));
     return (
       <div className="tab-bar">
         <div role="tablist" aria-label={this.translate('tabs')} className="tab-strip">
           {order.map(this.renderTab)}
         </div>
-        <IconButton icon="plus" label={this.translate('newTab')} onClick={this.add} />
-        <IconButton icon={split ? 'maximize' : 'split'} label={this.translate(split ? 'unsplit' : 'split')}
-          onClick={this.resolve(tabsToken).split} />
+        <IconButton icon="plus" label={this.translate('newTab')} onClick={this.resolve(tabsToken).duplicate} />
+        {!tabs[active]?.page && (
+          <IconButton icon={split ? 'maximize' : 'split'} label={this.translate(split ? 'unsplit' : 'split')}
+            onClick={this.resolve(tabsToken).split} />
+        )}
+        {!sidebar && (
+          <IconButton icon="gear" label={this.translate('settings')} onClick={this.resolve(tabsToken).openSettings} />
+        )}
       </div>
     );
   }
@@ -26,13 +33,5 @@ export class TabBar extends AppComponent {
   @bind
   private renderTab(id: string) {
     return <TabItem key={id} id={id} />;
-  }
-
-  /** Opens the shown folder once more. */
-  @bind
-  private add(): void {
-    const tabs = this.resolve(tabsToken);
-    const tab = tabs.current();
-    if (tab) tabs.open(tab.history.current.path, tab);
   }
 }
