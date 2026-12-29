@@ -31,8 +31,16 @@ const PATHS = {
 
 export type GlyphName = keyof typeof PATHS;
 
+let drawn = 0;
+
 /** A line drawing in the ink of the theme. */
 export class Glyph extends AppComponent<{ icon: GlyphName }> {
+  /**
+   * Servo keeps one picture for equal drawings and drops it with the first of them that goes, which blanks
+   * the rest: a number of its own makes every drawing different.
+   */
+  private readonly piece = ++drawn;
+
   /** Draws the icon; the `color` attribute travels with the picture Servo makes of it. */
   render() {
     const { icon } = this.props;
@@ -40,8 +48,8 @@ export class Glyph extends AppComponent<{ icon: GlyphName }> {
     const mirrored = icon === 'back' || icon === 'forward' || icon === 'closed';
     return (
       // Servo keeps the picture of an svg while only its path changes, so another drawing is another element.
-      <svg key={icon} aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" color={GLYPH_INK[theme]}
-        className={mirrored ? 'mirrored-glyph' : 'line-glyph'}>
+      <svg key={icon} data-piece={this.piece} aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"
+        color={GLYPH_INK[theme]} className={mirrored ? 'mirrored-glyph' : 'line-glyph'}>
         <path d={PATHS[icon]} fill="none" stroke="currentColor" strokeWidth="1.3" />
       </svg>
     );
