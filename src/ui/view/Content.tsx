@@ -1,3 +1,4 @@
+import { SearchPage } from '#src/search/ui/SearchPage.tsx';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { SettingsPage } from '#src/ui/chrome/settings/SettingsPage.tsx';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
@@ -12,6 +13,13 @@ export class Content extends AppComponent {
       return (
         <main className="view-area">
           <SettingsPage />
+        </main>
+      );
+    }
+    if (tabs[active]?.page === 'search') {
+      return (
+        <main className="view-area">
+          <SearchPage key={active} id={active} />
         </main>
       );
     }

@@ -7,6 +7,7 @@
 @import './functions/toolbar.css';
 @import './functions/view.css';
 @import './functions/tree.css';
+@import './functions/search.css';
 
 html {
   color-scheme: dark;

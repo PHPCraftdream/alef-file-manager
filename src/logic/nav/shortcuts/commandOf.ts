@@ -13,6 +13,7 @@ const CONTROL: Record<string, Command> = {
   KeyB: { name: 'toggleSidebar' },
   KeyH: { name: 'toggleHidden' },
   KeyS: { name: 'saveProject' },
+  KeyF: { name: 'search' },
 };
 
 /** Keys a text field keeps for itself. */

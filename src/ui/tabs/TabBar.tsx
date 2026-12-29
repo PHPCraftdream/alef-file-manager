@@ -18,6 +18,7 @@ export class TabBar extends AppComponent {
           {order.map(this.renderTab)}
         </div>
         <IconButton icon="plus" label={this.translate('newTab')} onClick={this.resolve(tabsToken).duplicate} />
+        <IconButton icon="search" label={this.translate('search')} onClick={this.search} />
         {!tabs[active]?.page && (
           <IconButton icon={split ? 'maximize' : 'split'} label={this.translate(split ? 'unsplit' : 'split')}
             onClick={this.resolve(tabsToken).split} />
@@ -27,6 +28,12 @@ export class TabBar extends AppComponent {
         )}
       </div>
     );
+  }
+
+  /** Searches from the shown folder. */
+  @bind
+  private search(): void {
+    this.resolve(tabsToken).openSearch();
   }
 
   /** One tab of the strip. */

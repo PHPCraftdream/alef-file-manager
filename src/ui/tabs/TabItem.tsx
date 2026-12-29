@@ -22,10 +22,10 @@ export class TabItem extends AppComponent<{ id: string }> {
     return (
       <div role="presentation" className="tab-item" data-active={chosen} onAuxClick={this.middle}>
         {chosen && <span aria-hidden="true" className="tab-mark" />}
-        <Glyph icon={page ? 'gear' : 'folder'} />
+        <Glyph icon={page === 'settings' ? 'gear' : page ?? 'folder'} />
         <button type="button" role="tab" aria-selected={chosen} title={paths.join('\n')} className="tab-title"
           onClick={this.activate}>
-          <bdi className="tab-name">{page ? this.translate(page) : paths.map(nameOf).join(' | ')}</bdi>
+          <bdi className="tab-name">{page ? this.pageName(page) : paths.map(nameOf).join(' | ')}</bdi>
         </button>
         {(page || order.some(this.otherFolders)) && (
           <button type="button" className="tab-close" aria-label={this.translate('closeTab')} onClick={this.close}>
@@ -40,6 +40,12 @@ export class TabItem extends AppComponent<{ id: string }> {
   @bind
   private otherFolders(other: string): boolean {
     return other !== this.props.id && this.resolve(tabsToken).getData().tabs[other].panes.length > 0;
+  }
+
+  /** The name of a page; a search says where it looks. */
+  private pageName(page: 'settings' | 'search'): string {
+    const root = this.resolve(tabsToken).getData().tabs[this.props.id]?.root;
+    return root ? `${this.translate(page)}: ${nameOf(root)}` : this.translate(page);
   }
 
   /** Shows this tab. */

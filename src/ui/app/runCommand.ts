@@ -66,6 +66,7 @@ const ACTIONS: Record<Exclude<Command['name'], 'tab'>, (stores: Stores) => void>
   toggleHidden: ({ settings }) => settings.toggle('showHidden'),
   split: ({ tabs }) => tabs.split(),
   otherPane: ({ tabs }) => tabs.focus(1 - tabs.focused()),
+  search: ({ tabs }) => tabs.openSearch(),
   saveProject: ({ app }) => app.openDialog({ kind: 'saveProject' }),
 };
 

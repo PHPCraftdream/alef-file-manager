@@ -179,6 +179,12 @@ export class TabsStore extends Carburetor<TabsState> {
     this.update(insert, { id: `tab-${this.data.serial + 1}`, page: 'settings', panes: [], focus: 0 }, true);
   }
 
+  /** Opens a search tab on the folder, or on the folder of the shown list. */
+  openSearch(folder?: string): void {
+    const root = folder ?? folderPane(this.data)?.history.current.path ?? '';
+    this.update(insert, { id: `tab-${this.data.serial + 1}`, page: 'search', root, panes: [], focus: 0 }, true);
+  }
+
   /** Opens one more tab on the folder of the shown one. */
   @bind
   duplicate(): void {
@@ -218,7 +224,11 @@ export class TabsStore extends Carburetor<TabsState> {
   /** Shows a folder in the shown tab; from a page it opens a tab of its own. */
   visit(path: string, focus: string | null = null): void {
     const origin = this.current() ? undefined : (folderPane(this.data) as Pane | undefined);
-    if (origin) return this.open(path, origin);
+    if (origin) {
+      this.open(path, origin);
+      if (focus !== null) this.select(() => new Selection(new Set([focus]), focus));
+      return;
+    }
     this.navigate((history, leaving) => visit(history, { path, leaving, focus }));
   }
 

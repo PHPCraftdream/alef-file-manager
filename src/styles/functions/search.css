@@ -1,0 +1,53 @@
+@layer components {
+  .search-page {
+    @apply shape-fill layout-column layout-grow tone-surface-page;
+  }
+
+  .search-form {
+    @apply shape-bar type-small layout-column layout-gap layout-fixed tone-surface-raised;
+  }
+
+  .search-row {
+    @apply layout-wrap layout-middle layout-gap tone-neutral-plain;
+  }
+
+  .search-label {
+    @apply shape-size type-small type-nowrap layout-fixed tone-neutral-subtle;
+  }
+
+  .search-field {
+    @apply shape-field shape-grow type-base layout-grow focus-ring tone-accent-outline;
+  }
+
+  .date-range {
+    @apply layout-row layout-snug tone-neutral-plain;
+  }
+
+  .date-field {
+    @apply shape-field shape-day type-base focus-ring tone-accent-outline;
+  }
+
+  .search-note {
+    @apply type-small tone-neutral-subtle;
+  }
+
+  .search-summary {
+    @apply shape-note type-small layout-fixed tone-neutral-subtle;
+  }
+
+  .result-row {
+    @apply shape-item layout-row layout-gap layout-float type-nowrap tone-quiet-row;
+  }
+
+  .result-open {
+    @apply shape-inset shape-fill layout-row layout-grow layout-clip type-start focus-ring behavior-click tone-control-soft;
+  }
+
+  .result-text {
+    @apply shape-fill layout-column layout-grow layout-clip tone-neutral-plain;
+  }
+
+  .result-where {
+    @apply type-small type-cut layout-block layout-clip tone-neutral-subtle;
+  }
+}
