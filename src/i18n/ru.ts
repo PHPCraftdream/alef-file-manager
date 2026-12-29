@@ -110,7 +110,6 @@ export default {
   partsMixed: 'Вместе',
   partsBeside: 'Папки рядом с файлами',
   partsStacked: 'Папки над файлами',
-  settingsFor: 'Настройки',
   noFolders: 'Папок нет',
   noFiles: 'Файлов нет',
   today: 'Сегодня',

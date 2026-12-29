@@ -108,7 +108,6 @@ export default {
   partsMixed: 'Together',
   partsBeside: 'Folders beside files',
   partsStacked: 'Folders above files',
-  settingsFor: 'Settings of',
   noFolders: 'No folders',
   noFiles: 'No files',
   today: 'Today',

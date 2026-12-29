@@ -76,7 +76,7 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
         aria-label={this.translate(part === 'dirs' ? 'folders' : 'files')}
         aria-busy={!current || folder.status === 'reading'} aria-rowcount={listing.rows.length + 1}
         aria-activedescendant={cursor >= 0 ? `row-${pane}-${part}-${cursor}` : undefined} className="file-grid"
-        onKeyDown={this.press} onFocus={this.turn} onMouseDownCapture={this.turn}>
+        onKeyDown={this.press}>
         {view === 'table' && (
           <ColumnHeader pane={pane} part={part} scrollbar={this.state.scrollbar} narrow={this.state.width < NARROW} />
         )}
@@ -191,15 +191,6 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
     if (last.width !== width || last.height !== height || last.scrollbar !== scrollbar) {
       this.setState({ width, height, scrollbar });
     }
-  }
-
-  /** The view bar of the pane shows the half that is used. */
-  @bind
-  private turn(): void {
-    const { pane, part } = this.props;
-    const tabs = this.resolve(tabsToken);
-    tabs.focus(pane);
-    if (part !== 'all') tabs.turn(part);
   }
 
   /** The bar moves the list. */

@@ -37,7 +37,6 @@ export class HeaderCell extends AppComponent<{ pane: number; part: Part; column:
     const tabs = this.resolve(tabsToken);
     const { pane, part, column } = this.props;
     tabs.focus(pane);
-    if (part !== 'all') tabs.turn(part);
     tabs.sortBy(column, part);
     const shown = tabs.current();
     if (shown) this.resolve(settingsToken).keep('sort', shown, part);

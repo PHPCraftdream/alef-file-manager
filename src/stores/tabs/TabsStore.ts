@@ -67,11 +67,6 @@ function arrange(draft: TabsState, parts: Parts): void {
   focused(draft).parts = parts;
 }
 
-/** Gives the view bar of the focused pane to one of its halves. */
-function turnTo(draft: TabsState, half: Half): void {
-  focused(draft).half = half;
-}
-
 /** Puts saved tabs in place of the open ones. */
 function load(draft: TabsState, saved: readonly ProjectTab[], active: number): void {
   const tabs = tabsOf(saved, draft.serial);
@@ -215,12 +210,6 @@ export class TabsStore extends Carburetor<TabsState> {
   select(change: (selection: Selection) => Selection): void {
     const pane = this.current();
     if (pane) this.update(mark, change(pane.selection));
-  }
-
-  /** Gives the view bar of the pane that takes the commands to the half. */
-  turn(half: Half): void {
-    const pane = this.current();
-    if (pane && pane.half !== half) this.update(turnTo, half);
   }
 
   /** Orders the list or a half by the column; the same column turns around. */

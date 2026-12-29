@@ -1,6 +1,6 @@
 import type { History } from '#src/logic/nav/history/types.ts';
 import type { Selection } from '#src/logic/view/selection/Selection.ts';
-import type { Half, Styled } from '#src/logic/view/style/types.ts';
+import type { Styled } from '#src/logic/view/style/types.ts';
 
 /** Whether folders and files are listed together or in halves of their own. */
 export type Parts = 'mixed' | 'beside' | 'stacked';
@@ -13,8 +13,6 @@ export interface Look extends Styled {
 export interface Pane extends Look {
   history: History;
   selection: Selection;
-  /** The half that takes the commands of the view bar. */
-  half: Half;
 }
 
 export interface Tab {
