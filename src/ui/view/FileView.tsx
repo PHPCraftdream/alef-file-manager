@@ -5,6 +5,7 @@ import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import { rowPool } from '#src/logic/view/scroll/rowPool.ts';
 import { Layout } from '#src/logic/view/layout/Layout.ts';
 import type { Selection } from '#src/logic/view/selection/Selection.ts';
+import { styleOf } from '#src/logic/view/style/styleOf.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import type { Listed } from '#src/stores/folder/Listing.ts';
@@ -63,7 +64,7 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
     const folder = this.useCarburetor(this.resolve(folderTokens[pane]));
     const shown = paneOf(this.useCarburetor(this.resolve(tabsToken)), pane);
     const current = folder.path === shown?.history.current.path;
-    const view: ViewKind = shown?.view ?? 'table';
+    const view: ViewKind = shown ? styleOf(shown, part).view : 'table';
     const selection = current && shown ? shown.selection : NOTHING;
     const { path, revision } = folder;
     const listing = folder.listing.part(part);
@@ -75,7 +76,7 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
         aria-label={this.translate(part === 'dirs' ? 'folders' : 'files')}
         aria-busy={!current || folder.status === 'reading'} aria-rowcount={listing.rows.length + 1}
         aria-activedescendant={cursor >= 0 ? `row-${pane}-${part}-${cursor}` : undefined} className="file-grid"
-        onKeyDown={this.press}>
+        onKeyDown={this.press} onFocus={this.turn} onMouseDownCapture={this.turn}>
         {view === 'table' && (
           <ColumnHeader pane={pane} part={part} scrollbar={this.state.scrollbar} narrow={this.state.width < NARROW} />
         )}
@@ -192,6 +193,15 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
     }
   }
 
+  /** The view bar of the pane shows the half that is used. */
+  @bind
+  private turn(): void {
+    const { pane, part } = this.props;
+    const tabs = this.resolve(tabsToken);
+    tabs.focus(pane);
+    if (part !== 'all') tabs.turn(part);
+  }
+
   /** The bar moves the list. */
   @bind
   private scrollTo(top: number): void {
@@ -216,7 +226,7 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
     const shown = tabs.current();
     // The list of the folder being left takes no input.
     if (!shown || path !== shown.history.current.path) return;
-    const { rowHeight } = geometryOf(shown.view, this.state.width);
+    const { rowHeight } = geometryOf(styleOf(shown, this.props.part).view, this.state.width);
     const page = Math.max(1, Math.floor(this.state.height / rowHeight) - 1);
     const context = { listing, layout, page, tabs, app: this.resolve(appToken), typed: this.typed };
     if (viewKeys(event, context)) event.preventDefault();

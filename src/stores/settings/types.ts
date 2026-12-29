@@ -2,6 +2,7 @@ import type { Language } from '#src/i18n/types.ts';
 import type { Sort } from '#src/logic/files/entries/types.ts';
 import type { GroupBy } from '#src/logic/files/groups/types.ts';
 import type { ViewKind } from '#src/logic/view/geometry/types.ts';
+import type { Halves } from '#src/logic/view/style/types.ts';
 import type { Parts } from '#src/stores/tabs/types.ts';
 
 export type Theme = 'dark' | 'light' | 'contrast';
@@ -16,6 +17,8 @@ export interface Settings {
   sort: Sort;
   group: GroupBy;
   parts: Parts;
+  /** The same of the folders and files halves; `null` while they follow the whole list. */
+  halves: Halves | null;
   sidebar: boolean;
   sidebarWidth: number;
   showPlaces: boolean;

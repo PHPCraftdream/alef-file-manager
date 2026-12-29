@@ -1,9 +1,9 @@
 import { Carburetor, bind } from '@react-carburetor/core';
-import { arrangeEntries } from '#src/logic/files/entries/arrangeEntries.ts';
-import type { Arrangement, Entry } from '#src/logic/files/entries/types.ts';
+import type { Entry } from '#src/logic/files/entries/types.ts';
 import { errorCode } from '#src/native/desktop/errorCode.ts';
 import { watchFolder } from '#src/native/fs/watchFolder.ts';
 import { Listing } from './Listing.ts';
+import { listingOf, type Arranged } from './listingOf.ts';
 import { readInBatches } from './readInBatches.ts';
 import type { Batch, FolderState, Loaded } from './types.ts';
 
@@ -33,8 +33,8 @@ function watched(draft: FolderState, watching: boolean): void {
 export class FolderStore extends Carburetor<FolderState, { loaded: Loaded }> {
   #wanted = '';
   #entries: readonly Entry[] = [];
-  #arrangement: Arrangement = {
-    showHidden: false, foldersFirst: true, group: 'none', sort: { column: 'name', descending: false },
+  #arrangement: Arranged = {
+    showHidden: false, foldersFirst: true, group: 'none', sort: { column: 'name', descending: false }, halves: null,
   };
   #controller: AbortController | null = null;
   #cancelTimer: (() => void) | null = null;
@@ -71,7 +71,7 @@ export class FolderStore extends Carburetor<FolderState, { loaded: Loaded }> {
   }
 
   /** Lists the same entries in another way. */
-  arrange(arrangement: Arrangement): void {
+  arrange(arrangement: Arranged): void {
     this.#arrangement = arrangement;
     this.update(reorder, this.#list());
   }
@@ -83,7 +83,7 @@ export class FolderStore extends Carburetor<FolderState, { loaded: Loaded }> {
 
   /** The entries as the arrangement asks. */
   #list(): Listing {
-    return new Listing(arrangeEntries(this.#entries, this.#arrangement), this.#arrangement.group);
+    return listingOf(this.#entries, this.#arrangement);
   }
 
   /** Gives up the folder that was wanted. */

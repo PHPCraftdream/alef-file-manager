@@ -1,6 +1,6 @@
 import { Carburetor, bind } from '@react-carburetor/core';
 import { nextSort } from '#src/logic/files/entries/nextSort.ts';
-import type { Sort, SortColumn } from '#src/logic/files/entries/types.ts';
+import type { SortColumn } from '#src/logic/files/entries/types.ts';
 import { parentOf } from '#src/logic/files/paths/parentOf.ts';
 import { goBack } from '#src/logic/nav/history/goBack.ts';
 import { goForward } from '#src/logic/nav/history/goForward.ts';
@@ -8,11 +8,14 @@ import { visit } from '#src/logic/nav/history/visit.ts';
 import type { History } from '#src/logic/nav/history/types.ts';
 import type { ProjectTab } from '#src/logic/project/types.ts';
 import { Selection } from '#src/logic/view/selection/Selection.ts';
+import { restyle } from '#src/logic/view/style/restyle.ts';
+import { styleOf } from '#src/logic/view/style/styleOf.ts';
+import type { Half, Style } from '#src/logic/view/style/types.ts';
 import { newPane } from './newPane.ts';
 import { newTab } from './newTab.ts';
 import { paneOf } from './paneOf.ts';
 import { tabsOf } from './tabsOf.ts';
-import type { Look, Pane, Tab, TabsState } from './types.ts';
+import type { Look, Pane, Parts, Tab, TabsState } from './types.ts';
 
 /** Puts a new tab after the active one. */
 function insert(draft: TabsState, tab: Tab, activate: boolean): void {
@@ -54,14 +57,19 @@ function mark(draft: TabsState, selection: Selection): void {
   focused(draft).selection = selection;
 }
 
-/** Replaces the order of the focused pane. */
-function order(draft: TabsState, sort: Sort): void {
-  focused(draft).sort = sort;
+/** Changes how the focused pane, or a half of it, shows its folder. */
+function dress(draft: TabsState, part: Half | 'all', patch: Partial<Style>): void {
+  restyle(focused(draft), part, patch);
 }
 
-/** Changes how the focused pane shows its folder. */
-function look(draft: TabsState, patch: Partial<Look>): void {
-  Object.assign(focused(draft), patch);
+/** Lists folders and files of the focused pane together or apart. */
+function arrange(draft: TabsState, parts: Parts): void {
+  focused(draft).parts = parts;
+}
+
+/** Gives the view bar of the focused pane to one of its halves. */
+function turnTo(draft: TabsState, half: Half): void {
+  focused(draft).half = half;
 }
 
 /** Puts saved tabs in place of the open ones. */
@@ -209,17 +217,25 @@ export class TabsStore extends Carburetor<TabsState> {
     if (pane) this.update(mark, change(pane.selection));
   }
 
-  /** Orders by the column; the same column turns around. */
-  sortBy(column: SortColumn): Sort | undefined {
+  /** Gives the view bar of the pane that takes the commands to the half. */
+  turn(half: Half): void {
     const pane = this.current();
-    if (!pane) return undefined;
-    const sort = nextSort(pane.sort, column);
-    this.update(order, sort);
-    return sort;
+    if (pane && pane.half !== half) this.update(turnTo, half);
   }
 
-  /** Shows the folder of the tab in another way. */
-  restyle(patch: Partial<Omit<Look, 'sort'>>): void {
-    if (this.current()) this.update(look, patch);
+  /** Orders the list or a half by the column; the same column turns around. */
+  sortBy(column: SortColumn, part: Half | 'all'): void {
+    const pane = this.current();
+    if (pane) this.update(dress, part, { sort: nextSort(styleOf(pane, part).sort, column) });
+  }
+
+  /** Shows the list or a half in another view or grouping. */
+  restyle(part: Half | 'all', patch: Partial<Omit<Style, 'sort'>>): void {
+    if (this.current()) this.update(dress, part, patch);
+  }
+
+  /** Folders and files together or apart. */
+  setParts(parts: Parts): void {
+    if (this.current()) this.update(arrange, parts);
   }
 }

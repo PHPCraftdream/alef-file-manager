@@ -11,6 +11,7 @@ export function defaultSettings(): Settings {
     sort: { column: 'name', descending: false },
     group: 'none',
     parts: 'mixed',
+    halves: null,
     sidebar: true,
     sidebarWidth: 224,
     showPlaces: true,

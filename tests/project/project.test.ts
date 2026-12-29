@@ -13,7 +13,9 @@ function pane(path: string, look: object = {}) {
 }
 
 test('a saved project brings back the tabs, the halves and the look of every list', () => {
-  const two = [pane('/two/inner', { view: 'icons', group: 'week', parts: 'stacked' }), pane('/three')];
+  const files = { view: 'list', group: 'day', sort: { column: 'size', descending: true } };
+  const halves = { dirs: { ...files, view: 'icons' }, files };
+  const two = [pane('/two/inner', { view: 'icons', group: 'week', parts: 'stacked', halves }), pane('/three')];
   const tabs = { one: { id: 'one', focus: 0, panes: [pane('/one')] }, two: { id: 'two', focus: 1, panes: two } };
   const state = { order: ['one', 'two'], active: 'two', tabs, serial: 2 };
   const project = readProject(projectText(state, { ...defaultSettings(), showHidden: true }));
@@ -24,6 +26,7 @@ test('a saved project brings back the tabs, the halves and the look of every lis
   assert.deepEqual([restored.id, restored.focus], ['tab-9', 1]);
   assert.deepEqual([first.history.current.path, first.view, first.group, first.parts],
     ['/two/inner', 'icons', 'week', 'stacked']);
+  assert.deepEqual([first.halves, restored.panes[1].halves], [halves, null]);
 });
 
 test('a file that is not a project is refused, a bad part of one is dropped', () => {

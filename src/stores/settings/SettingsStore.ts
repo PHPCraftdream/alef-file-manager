@@ -1,4 +1,6 @@
 import { Carburetor, bind } from '@react-carburetor/core';
+import { copyHalves } from '#src/logic/view/style/copyHalves.ts';
+import type { Half, Style, Styled } from '#src/logic/view/style/types.ts';
 import { loadPreferences } from '#src/native/prefs/loadPreferences.ts';
 import { savePreference } from '#src/native/prefs/savePreference.ts';
 import { defaultSettings } from './defaultSettings.ts';
@@ -36,6 +38,14 @@ export class SettingsStore extends Carburetor<Settings, { failed: unknown }> {
   change<K extends keyof Settings>(key: K, value: Settings[K]): void {
     this.update(assign, key, value);
     void savePreference(key, value).catch(this.report);
+  }
+
+  /** Remembers for the tabs to come what was just chosen for a list or for a half of it. */
+  keep(key: keyof Style, look: Styled, part: Half | 'all'): void {
+    if (part !== 'all') this.change('halves', copyHalves(look.halves));
+    else if (key === 'sort') this.change(key, { ...look.sort });
+    else if (key === 'view') this.change(key, look.view);
+    else this.change(key, look.group);
   }
 
   /** Turns a switch over. */

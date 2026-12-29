@@ -1,12 +1,14 @@
 import type { TReadonly } from '@react-carburetor/core';
+import { copyHalves } from '#src/logic/view/style/copyHalves.ts';
+import { copyStyle } from '#src/logic/view/style/copyStyle.ts';
 import type { Settings } from '#src/stores/settings/types.ts';
 import type { Pane, TabsState } from '#src/stores/tabs/types.ts';
 import type { ProjectPane } from './types.ts';
 
 /** What is kept of one list: the folder it shows now, not the way it came there. */
-function paneOf({ history, view, sort, group, parts }: TReadonly<Pane>): ProjectPane {
-  const { column, descending } = sort;
-  return { path: history.current.path, view, sort: { column, descending }, group, parts };
+function paneOf(pane: TReadonly<Pane>): ProjectPane {
+  const { history, parts, halves } = pane;
+  return { path: history.current.path, ...copyStyle(pane), parts, halves: copyHalves(halves) };
 }
 
 /** The file of a project: the open tabs and what every list shows. */
