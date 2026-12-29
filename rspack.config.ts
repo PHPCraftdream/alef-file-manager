@@ -16,6 +16,8 @@ const config: Configuration = {
         loader: 'builtin:swc-loader',
         options: {
           jsc: {
+            // One shared copy of the helpers instead of a copy in every file with a decorator.
+            externalHelpers: true,
             parser: { syntax: 'typescript', tsx: true, decorators: true },
             transform: { decoratorVersion: '2023-11', react: { runtime: 'automatic' } },
           },
