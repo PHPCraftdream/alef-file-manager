@@ -1,16 +1,11 @@
-import type { Sort } from '#src/logic/files/entries/types.ts';
-import type { GroupBy } from '#src/logic/files/groups/types.ts';
 import type { History } from '#src/logic/nav/history/types.ts';
-import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import type { Selection } from '#src/logic/view/selection/Selection.ts';
+import type { Half, Styled } from '#src/logic/view/style/types.ts';
 
 /** Whether folders and files are listed together or in halves of their own. */
 export type Parts = 'mixed' | 'beside' | 'stacked';
 
-export interface Look {
-  sort: Sort;
-  view: ViewKind;
-  group: GroupBy;
+export interface Look extends Styled {
   parts: Parts;
 }
 
@@ -18,6 +13,8 @@ export interface Look {
 export interface Pane extends Look {
   history: History;
   selection: Selection;
+  /** The half that takes the commands of the view bar. */
+  half: Half;
 }
 
 export interface Tab {

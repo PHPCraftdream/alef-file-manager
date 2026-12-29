@@ -1,4 +1,5 @@
 import type { TReadonly } from '@react-carburetor/core';
+import type { Style } from '#src/logic/view/style/types.ts';
 import type { Settings } from '#src/stores/settings/types.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import type { TabsState } from '#src/stores/tabs/types.ts';
@@ -7,10 +8,15 @@ import type { TabsState } from '#src/stores/tabs/types.ts';
 const pathOf = (state: TReadonly<TabsState>, index?: number): string =>
   paneOf(state, index)?.history.current.path ?? '';
 
+/** One order as a word. */
+const wordOf = ({ sort, group }: TReadonly<Style>): string => `${sort.column} ${sort.descending} ${group}`;
+
 /** The order of a pane of the shown tab, as one comparable word. */
 const orderOf = (state: TReadonly<TabsState>, index: number): string => {
   const pane = paneOf(state, index);
-  return pane ? `${pane.sort.column} ${pane.sort.descending} ${pane.group}` : '';
+  if (!pane) return '';
+  const styles = pane.halves ? [pane, pane.halves.dirs, pane.halves.files] : [pane];
+  return styles.map(wordOf).join();
 };
 
 export const selectors = {

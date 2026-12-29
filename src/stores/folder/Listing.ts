@@ -1,6 +1,7 @@
 import type { Entry } from '#src/logic/files/entries/types.ts';
 import { segmentsOf } from '#src/logic/files/groups/segmentsOf.ts';
 import type { GroupBy, Segment } from '#src/logic/files/groups/types.ts';
+import type { Half } from '#src/logic/view/style/types.ts';
 import type { Part } from './types.ts';
 
 /** What a reader of a listing needs. */
@@ -10,14 +11,16 @@ export type Listed = Pick<Listing, 'rows' | 'indexOf' | 'by' | 'segments'>;
 export class Listing {
   readonly #rows: readonly Entry[];
   readonly #by: GroupBy;
+  readonly #half: ((part: Half) => Listing) | null;
   #positions: Map<string, number> | null = null;
   #segments: readonly Segment[] | null = null;
   readonly #parts: Partial<Record<Part, Listing>> = {};
 
-  /** Takes the rows in their order, grouped the given way. */
-  constructor(rows: readonly Entry[] = [], by: GroupBy = 'none') {
+  /** Takes the rows in their order, grouped the given way; `half` arranges a half that has its own order. */
+  constructor(rows: readonly Entry[] = [], by: GroupBy = 'none', half: ((part: Half) => Listing) | null = null) {
     this.#rows = rows;
     this.#by = by;
+    this.#half = half;
   }
 
   /** The rows in their order. */
@@ -39,8 +42,8 @@ export class Listing {
   /** The folders alone, the rest alone or everything; each is made once. */
   part(part: Part): Listing {
     if (part === 'all') return this;
-    const folders = part === 'dirs';
-    this.#parts[part] ??= new Listing(this.#rows.filter((row) => (row.kind === 'dir') === folders), this.#by);
+    this.#parts[part] ??= this.#half?.(part)
+      ?? new Listing(this.#rows.filter((row) => (row.kind === 'dir') === (part === 'dirs')), this.#by);
     return this.#parts[part];
   }
 

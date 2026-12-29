@@ -1,5 +1,6 @@
 import { bind } from '@react-carburetor/core';
 import type { SortColumn } from '#src/logic/files/entries/types.ts';
+import { styleOf } from '#src/logic/view/style/styleOf.ts';
 import type { Part } from '#src/stores/folder/types.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
@@ -11,7 +12,8 @@ export class HeaderCell extends AppComponent<{ pane: number; part: Part; column:
   /** Draws the name and the direction of the order. */
   render() {
     const { column } = this.props;
-    const sort = paneOf(this.useCarburetor(this.resolve(tabsToken)), this.props.pane)?.sort;
+    const pane = paneOf(this.useCarburetor(this.resolve(tabsToken)), this.props.pane);
+    const sort = pane && styleOf(pane, this.props.part).sort;
     const sorted = sort?.column === column;
     const direction = sorted ? (sort.descending ? 'descending' : 'ascending') : 'none';
     // In a half of its own the column of the names says what the half holds.
@@ -33,8 +35,11 @@ export class HeaderCell extends AppComponent<{ pane: number; part: Part; column:
   @bind
   private order(): void {
     const tabs = this.resolve(tabsToken);
-    tabs.focus(this.props.pane);
-    const sort = tabs.sortBy(this.props.column);
-    if (sort) this.resolve(settingsToken).change('sort', sort);
+    const { pane, part, column } = this.props;
+    tabs.focus(pane);
+    if (part !== 'all') tabs.turn(part);
+    tabs.sortBy(column, part);
+    const shown = tabs.current();
+    if (shown) this.resolve(settingsToken).keep('sort', shown, part);
   }
 }

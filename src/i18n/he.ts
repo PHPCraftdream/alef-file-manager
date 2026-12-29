@@ -109,6 +109,7 @@ export default {
   partsMixed: 'יחד',
   partsBeside: 'תיקיות לצד קבצים',
   partsStacked: 'תיקיות מעל קבצים',
+  settingsFor: 'הגדרות של',
   noFolders: 'אין תיקיות',
   noFiles: 'אין קבצים',
   today: 'היום',

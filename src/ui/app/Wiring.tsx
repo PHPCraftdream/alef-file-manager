@@ -1,6 +1,8 @@
 import { bind } from '@react-carburetor/core';
 import i18next from 'i18next';
 import { isWithin } from '#src/logic/files/paths/isWithin.ts';
+import { copyHalves } from '#src/logic/view/style/copyHalves.ts';
+import { copyStyle } from '#src/logic/view/style/copyStyle.ts';
 import { rootFolder } from '#src/native/prefs/rootFolder.ts';
 import { projectArgument } from '#src/native/prefs/projects/argument.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
@@ -108,7 +110,9 @@ export class Wiring extends AppComponent {
     folderTokens.forEach((token, index) => {
       const pane = paneOf(this.resolve(tabsToken).getData(), index);
       if (!pane) return;
-      this.resolve(token).arrange({ showHidden, foldersFirst, group: pane.group, sort: { ...pane.sort } });
+      const { sort, group } = copyStyle(pane);
+      const halves = copyHalves(pane.halves);
+      this.resolve(token).arrange({ showHidden, foldersFirst, group, sort, halves });
     });
   }
 

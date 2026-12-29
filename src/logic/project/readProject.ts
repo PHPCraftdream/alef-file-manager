@@ -18,8 +18,8 @@ function isThere<T>(value: T | null): value is T {
 /** A list of a saved tab; what does not fit of its look is taken from the defaults. */
 function readPane(value: unknown): ProjectPane | null {
   if (!isRecord(value) || typeof value.path !== 'string' || value.path === '') return null;
-  const { view, sort, group, parts } = restoreSettings(value, defaultSettings());
-  return { path: value.path, view, sort, group, parts };
+  const { view, sort, group, parts, halves } = restoreSettings(value, defaultSettings());
+  return { path: value.path, view, sort, group, parts, halves };
 }
 
 /** A saved tab with one list or two. */
