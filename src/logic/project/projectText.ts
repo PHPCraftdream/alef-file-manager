@@ -14,8 +14,11 @@ function paneOf(pane: TReadonly<Pane>): ProjectPane {
 /** The file of a project: the open tabs and what every list shows. */
 export function projectText(state: TReadonly<TabsState>, settings: TReadonly<Settings>): string {
   const { showHidden, foldersFirst, sidebar, sidebarWidth } = settings;
-  const tabs = state.order.map((id) => ({ focus: state.tabs[id].focus, panes: state.tabs[id].panes.map(paneOf) }));
-  const active = state.order.indexOf(state.active);
+  // The pages are not part of a workspace; from one of them the tab before it counts as shown.
+  const listed = state.order.filter((id) => state.tabs[id].panes.length > 0);
+  const tabs = listed.map((id) => ({ focus: state.tabs[id].focus, panes: state.tabs[id].panes.map(paneOf) }));
+  const before = state.order.slice(0, state.order.indexOf(state.active) + 1);
+  const active = Math.max(0, before.filter((id) => listed.includes(id)).length - 1);
   const project = { alefProject: 1, active, showHidden, foldersFirst, sidebar, sidebarWidth, tabs };
   return `${JSON.stringify(project, null, 2)}\n`;
 }

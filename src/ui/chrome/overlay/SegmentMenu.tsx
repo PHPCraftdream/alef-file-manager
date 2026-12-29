@@ -8,6 +8,7 @@ import { parentOf } from '#src/logic/files/paths/parentOf.ts';
 import { copyText } from '#src/native/copyText.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
 import type { FolderMenu } from '#src/stores/app/types.ts';
+import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { transferToken } from '#src/stores/transfer/transferToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
@@ -15,7 +16,7 @@ import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 /** The actions in their groups. */
 const GROUPS: readonly (readonly string[])[] = [
   ['menuWindowsPath', 'menuUnixPath', 'menuRootedPath'],
-  ['menuNewTab', 'menuBeside'],
+  ['menuNewTab', 'menuBeside', 'menuPin'],
   ['menuNewFolder', 'menuNewFolderEnter'],
   ['menuCopy', 'menuCut', 'menuPaste'],
   ['menuProperties'],
@@ -30,7 +31,7 @@ const SPELLINGS: Record<string, (path: string) => string> = {
 
 /** The size the menu takes, to keep it inside the window. */
 const WIDTH = 264;
-const HEIGHT = 456;
+const HEIGHT = 488;
 
 /** What can be done with one folder of the path. */
 export class SegmentMenu extends AppComponent<FolderMenu> {
@@ -122,6 +123,7 @@ export class SegmentMenu extends AppComponent<FolderMenu> {
     const spell = SPELLINGS[action];
     if (spell) this.copyPath(spell(this.props.path));
     else if (action === 'menuNewTab' || action === 'menuBeside') this.open(action === 'menuBeside');
+    else if (action === 'menuPin') this.resolve(settingsToken).pin(this.props.path);
     else if (action === 'menuCopy') this.put('copy');
     else if (action === 'menuCut') this.put('cut');
     else if (action === 'menuPaste') void this.resolve(transferToken).paste(this.props.path);

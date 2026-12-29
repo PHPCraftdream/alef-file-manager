@@ -77,6 +77,22 @@
     @apply shape-choices type-small layout-wrap layout-snug layout-fixed tone-surface-page;
   }
 
+  .settings-page {
+    @apply shape-pad shape-fill layout-column layout-wide layout-grow layout-scroll tone-surface-page;
+  }
+
+  .settings-section {
+    @apply shape-reading layout-column layout-snug layout-fixed tone-surface-page;
+  }
+
+  .page-title {
+    @apply type-title tone-neutral-plain;
+  }
+
+  .settings-heading {
+    @apply type-heading tone-neutral-subtle;
+  }
+
   .menu-scrim {
     @apply layout-screen behavior-still tone-neutral-plain;
   }

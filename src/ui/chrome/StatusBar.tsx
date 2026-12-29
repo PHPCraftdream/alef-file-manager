@@ -4,7 +4,6 @@ import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
-import { ListSwitches } from '#src/ui/toolbar/ListSwitches.tsx';
 import { TransferBar } from './TransferBar.tsx';
 
 /** How many entries there are and what is selected. */
@@ -14,18 +13,19 @@ export class StatusBar extends AppComponent {
     const state = this.useCarburetor(this.resolve(tabsToken));
     const folder = this.useCarburetor(this.resolve(folderTokens[state.tabs[state.active]?.focus ?? 0]));
     const pane = paneOf(state);
-    const current = folder.path === pane?.history.current.path;
+    // A page lists nothing: only the transfers are told there.
+    if (!pane) return <footer className="status-bar"><TransferBar /></footer>;
+    const current = folder.path === pane.history.current.path;
     const rows = folder.status === 'error' ? [] : folder.listing.rows;
     return (
       <footer className="status-bar">
         <output className="status-group">
           <span className="status-text">{this.translate('items', { count: rows.length })}</span>
-          {current && pane && this.renderSelection(summarize(rows, pane.selection.selected))}
+          {current && this.renderSelection(summarize(rows, pane.selection.selected))}
           {(!current || folder.status === 'reading') && this.renderWord('loading')}
           {!folder.watching && this.renderWord('noWatch')}
         </output>
         <TransferBar />
-        <ListSwitches />
       </footer>
     );
   }

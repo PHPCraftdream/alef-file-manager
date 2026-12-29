@@ -32,6 +32,4 @@ export interface AppState {
   editing: number | null;
   /** The name of the open project, empty without one. */
   project: string;
-  /** Whether the settings of the tree are open. */
-  configuring: boolean;
 }

@@ -15,8 +15,7 @@ export class ListSwitches extends AppComponent {
     const { foldersFirst, showHidden } = this.useCarburetor(this.resolve(settingsToken));
     const listed = [foldersFirst ? 'foldersFirst' : '', showHidden ? 'showHidden' : ''];
     return (
-      <ChoiceGroup legend={this.translate('shown')} choices={SWITCHES} chosen={listed} onChoose={this.flip}
-        inline />
+      <ChoiceGroup legend={this.translate('settingsLists')} choices={SWITCHES} chosen={listed} onChoose={this.flip} />
     );
   }
 

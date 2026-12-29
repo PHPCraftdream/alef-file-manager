@@ -1,4 +1,4 @@
-import { Carburetor, bind } from '@react-carburetor/core';
+import { Carburetor, bind, type TReadonly } from '@react-carburetor/core';
 import { nextSort } from '#src/logic/files/entries/nextSort.ts';
 import type { SortColumn } from '#src/logic/files/entries/types.ts';
 import { parentOf } from '#src/logic/files/paths/parentOf.ts';
@@ -108,6 +108,25 @@ function beside(draft: TabsState, from: number, path: string): void {
   tab.focus = other;
 }
 
+/** The list to take the folder and the look of: of the shown tab, or of the nearest one that has lists. */
+function folderPane(state: TReadonly<TabsState>): TReadonly<Pane> | undefined {
+  const at = state.order.indexOf(state.active);
+  for (let index = at; index >= 0; index--) {
+    const tab = state.tabs[state.order[index]];
+    if (tab.panes.length > 0) return tab.panes[tab.focus];
+  }
+  for (let index = at + 1; index < state.order.length; index++) {
+    const tab = state.tabs[state.order[index]];
+    if (tab.panes.length > 0) return tab.panes[tab.focus];
+  }
+  return undefined;
+}
+
+/** Whether the tab is the only one that has lists. */
+function lastFolders({ order, tabs }: TabsState, id: string): boolean {
+  return tabs[id].panes.length > 0 && order.every((other) => other === id || tabs[other].panes.length === 0);
+}
+
 /** The open tabs; each shows one or two folders with their history, selection and look. */
 export class TabsStore extends Carburetor<TabsState> {
   /** Starts without tabs: the first folder is asked from the system. */
@@ -152,9 +171,24 @@ export class TabsStore extends Carburetor<TabsState> {
     this.update(load, saved, active);
   }
 
-  /** Closes a tab; the last one stays. */
+  /** Shows the settings on their tab, opening it when there is none. */
+  @bind
+  openSettings(): void {
+    const open = this.data.order.find((id) => this.data.tabs[id].page === 'settings');
+    if (open) return this.activate(open);
+    this.update(insert, { id: `tab-${this.data.serial + 1}`, page: 'settings', panes: [], focus: 0 }, true);
+  }
+
+  /** Opens one more tab on the folder of the shown one. */
+  @bind
+  duplicate(): void {
+    const pane = folderPane(this.data) as Pane | undefined;
+    if (pane) this.open(pane.history.current.path, pane);
+  }
+
+  /** Closes a tab; the last one with lists stays. */
   close(id: string = this.data.active): void {
-    if (this.data.order.length > 1) this.update(remove, id);
+    if (this.data.tabs[id] && !lastFolders(this.data, id)) this.update(remove, id);
   }
 
   /** Shows a tab. */
@@ -181,8 +215,10 @@ export class TabsStore extends Carburetor<TabsState> {
     if (next !== pane.history) this.update(travel, next);
   }
 
-  /** Shows a folder in the shown tab. */
+  /** Shows a folder in the shown tab; from a page it opens a tab of its own. */
   visit(path: string, focus: string | null = null): void {
+    const origin = this.current() ? undefined : (folderPane(this.data) as Pane | undefined);
+    if (origin) return this.open(path, origin);
     this.navigate((history, leaving) => visit(history, { path, leaving, focus }));
   }
 

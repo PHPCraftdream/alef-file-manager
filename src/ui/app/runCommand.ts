@@ -42,12 +42,6 @@ function paste(stores: Stores): void {
   if (path !== null) void stores.transfer.paste(path);
 }
 
-/** Opens one more tab on the same folder. */
-function duplicate({ tabs }: Stores): void {
-  const tab = tabs.current();
-  if (tab) tabs.open(tab.history.current.path, tab);
-}
-
 /** Reads again everything that is on screen. */
 function refresh({ folders, places, tree }: Stores): void {
   for (const folder of folders) folder.refresh();
@@ -64,7 +58,7 @@ const ACTIONS: Record<Exclude<Command['name'], 'tab'>, (stores: Stores) => void>
   cut: (stores) => put(stores, 'cut'),
   paste,
   editPath: ({ app, tabs }) => app.edit(tabs.focused()),
-  newTab: duplicate,
+  newTab: ({ tabs }) => tabs.duplicate(),
   closeTab: ({ tabs }) => tabs.close(),
   nextTab: ({ tabs }) => tabs.step(1),
   previousTab: ({ tabs }) => tabs.step(-1),

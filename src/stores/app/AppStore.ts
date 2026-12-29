@@ -33,17 +33,12 @@ function cover(draft: AppState, menu: FolderMenu | null, dialog: Dialog | null):
   draft.dialog = dialog;
 }
 
-/** Opens or closes the settings of the tree. */
-function configure(draft: AppState, configuring: boolean): void {
-  draft.configuring = configuring;
-}
-
 /** What belongs to the window itself. */
 export class AppStore extends Carburetor<AppState, { project: string }> {
   /** Starts quiet. */
   constructor() {
     super({
-      window: null, error: '', notice: null, editing: null, project: '', configuring: false, menu: null,
+      window: null, error: '', notice: null, editing: null, project: '', menu: null,
       dialog: null,
     });
   }
@@ -100,12 +95,6 @@ export class AppStore extends Carburetor<AppState, { project: string }> {
   @bind
   uncover(): void {
     this.update(cover, null, null);
-  }
-
-  /** Opens or closes the settings of the tree. */
-  @bind
-  toggleConfiguring(): void {
-    this.update(configure, !this.data.configuring);
   }
 
   /** Follows the window until the returned function is called. */
