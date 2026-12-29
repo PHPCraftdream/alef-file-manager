@@ -14,6 +14,10 @@
   @apply w-64 p-1 rounded-lg border;
 }
 
+@utility shape-drop {
+  @apply min-w-32 mt-1 p-1 rounded-lg border;
+}
+
 @utility shape-entry {
   @apply px-2 py-1 rounded-md;
 }
@@ -302,6 +306,14 @@
 
 @utility layout-screen {
   @apply fixed inset-0 z-40;
+}
+
+@utility layout-drop {
+  @apply absolute start-0 top-full z-50 flex flex-col;
+}
+
+@utility layout-drop-end {
+  @apply absolute end-0 top-full z-50 flex flex-col;
 }
 
 @utility layout-popup {

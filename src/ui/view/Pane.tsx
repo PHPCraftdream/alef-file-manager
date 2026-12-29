@@ -1,12 +1,14 @@
 import { bind } from '@react-carburetor/core';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
+import type { Part } from '#src/stores/folder/types.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import type { Parts } from '#src/stores/tabs/types.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { NavButtons } from '#src/ui/toolbar/NavButtons.tsx';
+import { PartsControls } from '#src/ui/toolbar/view/PartsControls.tsx';
 import { PathBar } from '#src/ui/toolbar/PathBar.tsx';
-import { ViewControls } from '#src/ui/toolbar/ViewControls.tsx';
+import { ViewControls } from '#src/ui/toolbar/view/ViewControls.tsx';
 import { ErrorPanel } from './ErrorPanel.tsx';
 import { FileView } from './FileView.tsx';
 
@@ -31,8 +33,8 @@ export class Pane extends AppComponent<{ pane: number }> {
         <div className="tool-bar">
           <NavButtons pane={pane} />
           <PathBar pane={pane} />
+          <PartsControls pane={pane} />
         </div>
-        <ViewControls pane={pane} />
         <div className={failed ? 'hidden-panel' : parts === 'beside' ? 'beside-panel' : 'view-panel'}>
           {this.renderLists(parts)}
         </div>
@@ -43,14 +45,25 @@ export class Pane extends AppComponent<{ pane: number }> {
 
   /** One list, or the folders and the files each in its half. */
   private renderLists(parts: Parts) {
-    const { pane } = this.props;
-    if (parts === 'mixed') return <FileView key="all" pane={pane} part="all" />;
+    if (parts === 'mixed') return this.renderList('all');
     return (
       <>
-        <FileView key="dirs" pane={pane} part="dirs" />
+        {this.renderList('dirs')}
         <span aria-hidden="true" className={parts === 'beside' ? 'rule-upright' : 'rule-level'} />
-        <FileView key="files" pane={pane} part="files" />
+        {this.renderList('files')}
       </>
+    );
+  }
+
+  /** A list under its own view bar; a half is named after what it holds. */
+  private renderList(part: Part) {
+    const { pane } = this.props;
+    const name = part === 'all' ? undefined : this.translate(part === 'dirs' ? 'folders' : 'files');
+    return (
+      <section key={part} className="view-panel" aria-label={name}>
+        <ViewControls pane={pane} part={part} />
+        <FileView pane={pane} part={part} />
+      </section>
     );
   }
 

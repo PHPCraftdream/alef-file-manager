@@ -8,6 +8,6 @@ import type { Look, Pane } from './types.ts';
 export function newPane(path: string, look: Look): Pane {
   return {
     ...copyStyle(look), halves: copyHalves(look.halves), parts: look.parts,
-    history: startHistory(path), selection: new Selection(), half: 'dirs',
+    history: startHistory(path), selection: new Selection(),
   };
 }

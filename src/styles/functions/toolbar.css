@@ -55,6 +55,31 @@
     @apply shape-bar type-small layout-wrap layout-middle layout-gap layout-fixed tone-surface-raised;
   }
 
+  /* A group folded into one button, for a narrow bar; its list hangs under it. */
+  .drop-group {
+    @apply shape-segments layout-anchor layout-row layout-snug tone-surface-page;
+  }
+
+  .drop-button {
+    @apply shape-segment type-base type-nowrap layout-center layout-snug layout-fixed focus-ring behavior-click tone-control-soft;
+  }
+
+  .drop-menu {
+    @apply shape-drop layout-drop effect-float tone-surface-overlay;
+  }
+
+  .drop-end {
+    @apply shape-drop layout-drop-end effect-float tone-surface-overlay;
+  }
+
+  .drop-item {
+    @apply shape-segment type-base type-start type-nowrap layout-row layout-gap focus-ring behavior-click tone-control-soft;
+
+    &[aria-checked='true'] {
+      @apply tone-accent-soft;
+    }
+  }
+
   /* One segmented control: a name and its choices in a common frame. */
   .view-group {
     @apply shape-segments layout-row layout-snug tone-surface-page;

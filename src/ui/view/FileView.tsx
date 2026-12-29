@@ -1,5 +1,6 @@
 import { bind } from '@react-carburetor/core';
 import { createRef, type KeyboardEvent, type ReactNode, type UIEvent } from 'react';
+import { columnsFor } from '#src/logic/view/geometry/columnsFor.ts';
 import { geometryOf } from '#src/logic/view/geometry/geometryOf.ts';
 import type { ViewKind } from '#src/logic/view/geometry/types.ts';
 import { rowPool } from '#src/logic/view/scroll/rowPool.ts';
@@ -38,9 +39,6 @@ function markOf(selected: boolean, cursor: boolean): FileItemProps['mark'] {
   return selected ? 'selected' : 'none';
 }
 
-/** Below this width the table has no room for the type of an entry. */
-const NARROW = 620;
-
 /** The height of the heading of a period. */
 const HEADING = 32;
 
@@ -76,9 +74,10 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
         aria-label={this.translate(part === 'dirs' ? 'folders' : 'files')}
         aria-busy={!current || folder.status === 'reading'} aria-rowcount={listing.rows.length + 1}
         aria-activedescendant={cursor >= 0 ? `row-${pane}-${part}-${cursor}` : undefined} className="file-grid"
-        onKeyDown={this.press} onFocus={this.turn} onMouseDownCapture={this.turn}>
+        onKeyDown={this.press}>
         {view === 'table' && (
-          <ColumnHeader pane={pane} part={part} scrollbar={this.state.scrollbar} narrow={this.state.width < NARROW} />
+          <ColumnHeader pane={pane} part={part} scrollbar={this.state.scrollbar}
+            columns={columnsFor(this.state.width)} />
         )}
         {this.renderBox(layout, listing, this.renderItems(layout, listing, selection, view),
           current && folder.status === 'ready')}
@@ -120,7 +119,7 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
         <FileItem key={index % pool} pane={pane} part={part} entry={entry} index={index} view={view}
           selected={selected} mark={markOf(selected, selection.cursor === entry.path)}
           left={layout.columnOf(index) * itemWidth} top={layout.topOf(index)} width={itemWidth}
-          height={rowHeight} narrow={this.state.width < NARROW} />,
+          height={rowHeight} columns={columnsFor(this.state.width)} />,
       );
     }
     return (
@@ -191,15 +190,6 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
     if (last.width !== width || last.height !== height || last.scrollbar !== scrollbar) {
       this.setState({ width, height, scrollbar });
     }
-  }
-
-  /** The view bar of the pane shows the half that is used. */
-  @bind
-  private turn(): void {
-    const { pane, part } = this.props;
-    const tabs = this.resolve(tabsToken);
-    tabs.focus(pane);
-    if (part !== 'all') tabs.turn(part);
   }
 
   /** The bar moves the list. */
