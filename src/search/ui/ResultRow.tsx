@@ -24,7 +24,7 @@ export class ResultRow extends AppComponent<ResultRowProps> {
     const { name, path, kind, size, modified } = hit.entry;
     const folder = parentOf(path) ?? path;
     return (
-      <li className="result-row" style={{ top, height }}>
+      <li className="result-row" style={{ insetInlineStart: 0, width: '100%', top, height }}>
         <button type="button" className="result-open" title={path} onClick={this.open}>
           <FileIcon kind={kind} name={name} large={false} />
           <span className="result-text">
