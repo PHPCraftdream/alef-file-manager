@@ -4,6 +4,7 @@ import type { SortColumn } from '#src/logic/files/entries/types.ts';
 import { styleOf } from '#src/logic/view/style/styleOf.ts';
 import type { Style } from '#src/logic/view/style/types.ts';
 import type { Part } from '#src/stores/folder/types.ts';
+import { appToken } from '#src/stores/app/appToken.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
@@ -31,6 +32,8 @@ const GROUPS: readonly Choice[] = [
   { value: 'week', label: 'groupWeek' },
   { value: 'month', label: 'groupMonth' },
 ];
+
+const FILTER: readonly Choice[] = [{ value: 'filter', label: 'filter', icon: 'filter' }];
 
 /** The space between the groups of the bar and around them, with a little to spare. */
 const GAP = 8;
@@ -79,6 +82,8 @@ export class ViewControls extends AppComponent<{ pane: number; part: Part }, { f
           <ChoiceGroup legend={this.translate('groupBy')} choices={GROUPS} chosen={[style.group]}
             onChoose={this.group} inline bare={short} />
         )}
+        <ChoiceGroup legend={this.translate('filter')} choices={FILTER} onChoose={this.filter} inline bare
+          chosen={shown.filters[part] === undefined ? [] : ['filter']} />
       </div>
     );
   }
@@ -168,6 +173,16 @@ export class ViewControls extends AppComponent<{ pane: number; part: Part }, { f
   private group(group: string): void {
     this.here().restyle(this.props.part, { group: group as Style['group'] });
     this.keep('group');
+  }
+
+  /** Opens the filter of the list, or takes it away. */
+  @bind
+  private filter(): void {
+    const { pane, part } = this.props;
+    const tabs = this.here();
+    const open = tabs.current()?.filters[part] !== undefined;
+    tabs.setFilter(part, open ? undefined : '');
+    if (!open) this.resolve(appToken).askFilter(pane, part);
   }
 
   /** Orders by the column; the chosen one turns around. */

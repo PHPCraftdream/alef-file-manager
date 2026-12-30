@@ -55,6 +55,19 @@
     @apply shape-bar type-small layout-wrap layout-middle layout-gap layout-fixed tone-surface-raised;
   }
 
+  /* The open filter of a list, across the whole of it. */
+  .filter-bar {
+    @apply shape-bar type-small layout-row layout-gap layout-fixed tone-surface-raised;
+  }
+
+  .filter-field {
+    @apply shape-field shape-fill type-base layout-grow focus-ring tone-accent-outline;
+  }
+
+  .filter-count {
+    @apply type-small type-nowrap layout-fixed tone-neutral-subtle;
+  }
+
   /* A group folded into one button, for a narrow bar; its list hangs under it. */
   .drop-group {
     @apply shape-segments layout-anchor layout-row layout-snug tone-surface-page;

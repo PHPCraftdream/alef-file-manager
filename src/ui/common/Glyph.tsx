@@ -26,6 +26,7 @@ const PATHS = {
   ascending: 'M8 13V3M4 7l4-4 4 4',
   descending: 'M8 3v10M4 9l4 4 4-4',
   group: 'M2 3h9M5 6h9M2 10h9M5 13h9',
+  filter: 'M2 3h12L9.5 8.5V13l-3-1.5v-3z',
   search: 'M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.5 10.5 14 14',
 };
 

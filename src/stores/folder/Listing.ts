@@ -1,4 +1,5 @@
 import type { Entry } from '#src/logic/files/entries/types.ts';
+import { matcherOf } from '#src/logic/files/filter/matcherOf.ts';
 import { segmentsOf } from '#src/logic/files/groups/segmentsOf.ts';
 import type { GroupBy, Segment } from '#src/logic/files/groups/types.ts';
 import type { Half } from '#src/logic/view/style/types.ts';
@@ -15,6 +16,8 @@ export class Listing {
   #positions: Map<string, number> | null = null;
   #segments: readonly Segment[] | null = null;
   readonly #parts: Partial<Record<Part, Listing>> = {};
+  /** What the last filter left. */
+  #matched: { filter: string; listing: Listing } | null = null;
 
   /** Takes the rows in their order, grouped the given way; `half` arranges a half that has its own order. */
   constructor(rows: readonly Entry[] = [], by: GroupBy = 'none', half: ((part: Half) => Listing) | null = null) {
@@ -45,6 +48,17 @@ export class Listing {
     this.#parts[part] ??= this.#half?.(part)
       ?? new Listing(this.#rows.filter((row) => (row.kind === 'dir') === (part === 'dirs')), this.#by);
     return this.#parts[part];
+  }
+
+  /** The rows whose names the filter lets through; the last answer is kept. */
+  matching(filter: string | undefined): Listing {
+    const matches = matcherOf(filter);
+    if (!matches || filter === undefined) return this;
+    if (this.#matched?.filter !== filter) {
+      const rows = this.#rows.filter(({ name }) => matches(name));
+      this.#matched = { filter, listing: new Listing(rows, this.#by) };
+    }
+    return this.#matched.listing;
   }
 
   /** The row of the path, `-1` when it is not listed. */

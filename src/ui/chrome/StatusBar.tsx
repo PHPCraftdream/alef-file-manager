@@ -1,6 +1,7 @@
 import { formatSize } from '#src/logic/view/format/formatSize.ts';
 import { summarize } from '#src/logic/view/format/summarize.ts';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
+import { shownRows } from '#src/stores/folder/shownRows.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
@@ -16,7 +17,7 @@ export class StatusBar extends AppComponent {
     // A page lists nothing: only the transfers are told there.
     if (!pane) return <footer className="status-bar"><TransferBar /></footer>;
     const current = folder.path === pane.history.current.path;
-    const rows = folder.status === 'error' ? [] : folder.listing.rows;
+    const rows = folder.status === 'error' ? [] : shownRows(folder.listing, pane);
     return (
       <footer className="status-bar">
         <output className="status-group">

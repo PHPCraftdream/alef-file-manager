@@ -1,5 +1,6 @@
 import { Carburetor, bind } from '@react-carburetor/core';
 import { nativeWindow, type Unlisten, type WindowState } from '#src/native/window.ts';
+import type { Part } from '#src/stores/folder/types.ts';
 import type { AppState, Dialog, FolderMenu, Notice } from './types.ts';
 
 /** Takes the name of the open project. */
@@ -27,6 +28,11 @@ function type(draft: AppState, editing: number | null): void {
   draft.editing = editing;
 }
 
+/** Names the filter that is to take the keys, or none. */
+function aim(draft: AppState, filtering: AppState['filtering']): void {
+  draft.filtering = filtering;
+}
+
 /** Shows one thing over the application: a menu, a dialog or neither. */
 function cover(draft: AppState, menu: FolderMenu | null, dialog: Dialog | null): void {
   draft.menu = menu;
@@ -38,7 +44,7 @@ export class AppStore extends Carburetor<AppState, { project: string }> {
   /** Starts quiet. */
   constructor() {
     super({
-      window: null, error: '', notice: null, editing: null, project: '', menu: null,
+      window: null, error: '', notice: null, editing: null, filtering: null, project: '', menu: null,
       dialog: null,
     });
   }
@@ -79,6 +85,16 @@ export class AppStore extends Carburetor<AppState, { project: string }> {
   @bind
   endEdit(): void {
     this.update(type, null);
+  }
+
+  /** Asks the filter of a list to take the keys. */
+  askFilter(pane: number, part: Part): void {
+    this.update(aim, { pane, part });
+  }
+
+  /** The filter took the keys. */
+  endFilter(): void {
+    this.update(aim, null);
   }
 
   /** Opens the menu of a folder. */

@@ -1,6 +1,7 @@
 import { Carburetor, bind, type TReadonly } from '@react-carburetor/core';
 import { nextSort } from '#src/logic/files/entries/nextSort.ts';
 import type { SortColumn } from '#src/logic/files/entries/types.ts';
+import { refilter } from '#src/logic/files/filter/refilter.ts';
 import { parentOf } from '#src/logic/files/paths/parentOf.ts';
 import { goBack } from '#src/logic/nav/history/goBack.ts';
 import { goForward } from '#src/logic/nav/history/goForward.ts';
@@ -44,10 +45,11 @@ function focused(draft: TabsState): Pane {
   return tab.panes[tab.focus];
 }
 
-/** Moves the focused pane through its history. */
+/** Moves the focused pane through its history; the filters stay with the folder that is left. */
 function travel(draft: TabsState, history: History): void {
   const pane = focused(draft);
-  const { focus } = history.current;
+  const { focus, path } = history.current;
+  if (path !== pane.history.current.path) pane.filters = {};
   pane.history = history;
   pane.selection = new Selection(new Set(focus === null ? [] : [focus]), focus);
 }
@@ -64,7 +66,14 @@ function dress(draft: TabsState, part: Half | 'all', patch: Partial<Style>): voi
 
 /** Lists folders and files of the focused pane together or apart. */
 function arrange(draft: TabsState, parts: Parts): void {
-  focused(draft).parts = parts;
+  const pane = focused(draft);
+  pane.filters = refilter(pane.filters, pane.parts, parts);
+  pane.parts = parts;
+}
+
+/** Changes the filter of a list of the focused pane. */
+function sift(draft: TabsState, part: Half | 'all', filter: string | undefined): void {
+  focused(draft).filters[part] = filter;
 }
 
 /** Puts saved tabs in place of the open ones. */
@@ -267,6 +276,11 @@ export class TabsStore extends Carburetor<TabsState> {
   /** Shows the list or a half in another view or grouping. */
   restyle(part: Half | 'all', patch: Partial<Omit<Style, 'sort'>>): void {
     if (this.current()) this.update(dress, part, patch);
+  }
+
+  /** Leaves the names that fit the filter in the list or a half; `undefined` closes the filter. */
+  setFilter(part: Half | 'all', filter: string | undefined): void {
+    if (this.current()) this.update(sift, part, filter);
   }
 
   /** Folders and files together or apart. */
