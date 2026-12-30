@@ -27,6 +27,7 @@ const EDITING: Record<string, Command> = {
 function controlCommand({ key, code, shiftKey }: KeyPress, typing: boolean): Command | null {
   if (key === 'Tab') return { name: shiftKey ? 'previousTab' : 'nextTab' };
   if (/^Digit[1-9]$/.test(code)) return { name: 'tab', index: Number(code.slice(5)) - 1 };
+  if (shiftKey && code === 'KeyF') return { name: 'filter' };
   return CONTROL[code] ?? (typing ? null : EDITING[code] ?? null);
 }
 

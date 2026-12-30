@@ -65,10 +65,11 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
     const view: ViewKind = shown ? styleOf(shown, part).view : 'table';
     const selection = current && shown ? shown.selection : NOTHING;
     const { path, revision } = folder;
-    const listing = folder.listing.part(part);
+    const filter = shown?.filters[part];
+    const listing = folder.listing.part(part).matching(filter);
     const layout = this.lay(listing, view);
     const cursor = listing.indexOf(selection.cursor);
-    this.shown = { layout, listing, path, revision, cursor: selection.cursor };
+    this.shown = { layout, listing, path, revision, filter, cursor: selection.cursor };
     return (
       <div ref={this.grid} role="grid" tabIndex={0} aria-multiselectable="true"
         aria-label={this.translate(part === 'dirs' ? 'folders' : 'files')}
@@ -80,18 +81,18 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
             columns={columnsFor(this.state.width)} />
         )}
         {this.renderBox(layout, listing, this.renderItems(layout, listing, selection, view),
-          current && folder.status === 'ready')}
+          current && folder.status === 'ready', listing === folder.listing.part(part) ? EMPTY[part] : 'noMatches')}
       </div>
     );
   }
 
   /** The scrolled rows with their bar; a list read to the end says when it has nothing. */
-  private renderBox(layout: Layout, listing: Listed, rows: ReactNode, read: boolean) {
+  private renderBox(layout: Layout, listing: Listed, rows: ReactNode, read: boolean, empty: string) {
     const { scrollTop, height } = this.state;
     return (
       <div role="presentation" className="scroll-box">
         <div ref={this.body} role="rowgroup" className="grid-body" onScroll={this.scroll}>{rows}</div>
-        {read && listing.rows.length === 0 && <p className="empty-note">{this.translate(EMPTY[this.props.part])}</p>}
+        {read && listing.rows.length === 0 && <p className="empty-note">{this.translate(empty)}</p>}
         <Scrollbar top={scrollTop} view={height} total={layout.total} onScroll={this.scrollTo} />
       </div>
     );

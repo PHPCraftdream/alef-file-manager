@@ -2,11 +2,13 @@ import type { Operation } from '#src/logic/files/paste/types.ts';
 import type { Command } from '#src/logic/nav/shortcuts/types.ts';
 import type { AppStore } from '#src/stores/app/AppStore.ts';
 import type { FolderStore } from '#src/stores/folder/FolderStore.ts';
+import { shownRows } from '#src/stores/folder/shownRows.ts';
 import type { PlacesStore } from '#src/stores/places/PlacesStore.ts';
 import type { SettingsStore } from '#src/stores/settings/SettingsStore.ts';
 import type { TabsStore } from '#src/stores/tabs/TabsStore.ts';
 import type { TransferStore } from '#src/stores/transfer/TransferStore.ts';
 import type { TreeStore } from '#src/stores/tree/TreeStore.ts';
+import { openFilter } from './openFilter.ts';
 
 export interface Stores {
   app: AppStore;
@@ -25,13 +27,13 @@ function ready({ folders, tabs }: Stores): string | null {
   return status === 'ready' && path === tabs.current()?.history.current.path ? path : null;
 }
 
-/** Puts the selected entries on the clipboard, in the order of the list. */
+/** Puts the selected entries in sight on the clipboard, in the order of the list. */
 function put(stores: Stores, operation: Operation): void {
-  const selection = stores.tabs.current()?.selection;
-  if (!selection || ready(stores) === null) return;
+  const pane = stores.tabs.current();
+  if (!pane || ready(stores) === null) return;
   const paths: string[] = [];
-  for (const row of stores.folders[stores.tabs.focused()].getData().listing.rows) {
-    if (selection.selected.has(row.path)) paths.push(row.path);
+  for (const row of shownRows(stores.folders[stores.tabs.focused()].getData().listing, pane)) {
+    if (pane.selection.selected.has(row.path)) paths.push(row.path);
   }
   stores.transfer.put(paths, operation);
 }
@@ -67,6 +69,7 @@ const ACTIONS: Record<Exclude<Command['name'], 'tab'>, (stores: Stores) => void>
   split: ({ tabs }) => tabs.split(),
   otherPane: ({ tabs }) => tabs.focus(1 - tabs.focused()),
   search: ({ tabs }) => tabs.openSearch(),
+  filter: openFilter,
   saveProject: ({ app }) => app.openDialog({ kind: 'saveProject' }),
 };
 

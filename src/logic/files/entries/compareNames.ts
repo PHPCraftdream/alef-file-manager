@@ -1,11 +1,8 @@
+import { foldName } from './foldName.ts';
+
 /** Whether the code unit is an ASCII digit. */
 function isDigit(code: number): boolean {
   return code >= 48 && code <= 57;
-}
-
-/** The form names are compared in: without case, with ё next to е. */
-function fold(text: string): string {
-  return text.toLowerCase().replaceAll('ё', 'е');
 }
 
 /** Where the run of digits starting at `from` ends. */
@@ -55,5 +52,5 @@ function compareUnits(a: string, b: string): number {
 
 /** Natural order, case-insensitive. */
 export function compareNames(a: string, b: string): number {
-  return compareFolded(fold(a), fold(b)) || compareUnits(a, b);
+  return compareFolded(foldName(a), foldName(b)) || compareUnits(a, b);
 }

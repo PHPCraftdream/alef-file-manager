@@ -1,4 +1,5 @@
 import type { WindowState } from '#src/native/window.ts';
+import type { Part } from '#src/stores/folder/types.ts';
 
 export interface Notice {
   key: 'openDenied' | 'openFailed' | 'transferFailed' | 'projectFailed' | 'projectNotSaved' | 'projectNotLinked';
@@ -30,6 +31,8 @@ export interface AppState {
   notice: Notice | null;
   /** The pane whose path is being typed, if any. */
   editing: number | null;
+  /** The list whose filter is to take the keys, until it does. */
+  filtering: { pane: number; part: Part } | null;
   /** The name of the open project, empty without one. */
   project: string;
 }

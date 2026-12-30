@@ -6,6 +6,7 @@ import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import type { Parts } from '#src/stores/tabs/types.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { NavButtons } from '#src/ui/toolbar/NavButtons.tsx';
+import { FilterBar } from '#src/ui/toolbar/view/FilterBar.tsx';
 import { PartsControls } from '#src/ui/toolbar/view/PartsControls.tsx';
 import { PathBar } from '#src/ui/toolbar/PathBar.tsx';
 import { ViewControls } from '#src/ui/toolbar/view/ViewControls.tsx';
@@ -55,13 +56,14 @@ export class Pane extends AppComponent<{ pane: number }> {
     );
   }
 
-  /** A list under its own view bar; a half is named after what it holds. */
+  /** A list under its own view bar and filter; a half is named after what it holds. */
   private renderList(part: Part) {
     const { pane } = this.props;
     const name = part === 'all' ? undefined : this.translate(part === 'dirs' ? 'folders' : 'files');
     return (
-      <section key={part} className="view-panel" aria-label={name}>
+      <section key={part} data-part={part} className="view-panel" aria-label={name}>
         <ViewControls pane={pane} part={part} />
+        <FilterBar pane={pane} part={part} />
         <FileView pane={pane} part={part} />
       </section>
     );

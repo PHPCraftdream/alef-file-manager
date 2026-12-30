@@ -1,5 +1,6 @@
 import type { History } from '#src/logic/nav/history/types.ts';
 import type { Selection } from '#src/logic/view/selection/Selection.ts';
+import type { Part } from '#src/stores/folder/types.ts';
 import type { Styled } from '#src/logic/view/style/types.ts';
 
 /** Whether folders and files are listed together or in halves of their own. */
@@ -9,10 +10,14 @@ export interface Look extends Styled {
   parts: Parts;
 }
 
-/** One list of a tab: its folder, selection and look. */
+/** What is typed to filter each list of a pane by name; nothing for a list whose filter is closed. */
+export type Filters = Partial<Record<Part, string>>;
+
+/** One list of a tab: its folder, selection, filters and look. */
 export interface Pane extends Look {
   history: History;
   selection: Selection;
+  filters: Filters;
 }
 
 export interface Tab {
