@@ -1,5 +1,7 @@
 import type { TReadonly } from '@react-carburetor/core';
 import type { Style } from '#src/logic/view/style/types.ts';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
+import type { SearchesState } from '#src/search/types.ts';
 import type { Settings } from '#src/stores/settings/types.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import type { TabsState } from '#src/stores/tabs/types.ts';
@@ -36,6 +38,11 @@ export const selectors = {
   leftOrder: (state: TReadonly<TabsState>): string => orderOf(state, 0),
   /** The order of the second pane. */
   rightOrder: (state: TReadonly<TabsState>): string => orderOf(state, 1),
+  /** The shown search and the order of its results. */
+  resultsOrder: (state: TReadonly<TabsState>): string => `${state.active} ${orderOf(state, RESULTS)}`,
+  /** How far the searches are, as one comparable word. */
+  found: ({ searches }: TReadonly<SearchesState>): string =>
+    Object.keys(searches).map((id) => `${id} ${searches[id].batch} ${searches[id].status}`).join(),
   /** The settings that change what is listed. */
   listed: (settings: TReadonly<Settings>): string => `${settings.showHidden} ${settings.foldersFirst}`,
   /** The settings that change what the tree opens by itself. */

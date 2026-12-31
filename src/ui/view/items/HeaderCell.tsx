@@ -1,6 +1,7 @@
 import { bind } from '@react-carburetor/core';
 import type { SortColumn } from '#src/logic/files/entries/types.ts';
 import { styleOf } from '#src/logic/view/style/styleOf.ts';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
 import type { Part } from '#src/stores/folder/types.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
@@ -21,8 +22,8 @@ export class HeaderCell extends AppComponent<{ pane: number; part: Part; column:
     const title = half ? (this.props.part === 'dirs' ? 'folders' : 'files') : column;
     return (
       <span role="columnheader" aria-sort={direction}
-        className={column === 'name' ? 'name-column' : column === 'size' ? 'size-column'
-          : column === 'type' ? 'kind-column' : 'date-column'}>
+        className={column === 'name' ? 'name-column' : column === 'path' ? 'path-column'
+          : column === 'size' ? 'size-column' : column === 'type' ? 'kind-column' : 'date-column'}>
         <button type="button" className={column === 'size' ? 'number-button' : 'header-button'} onClick={this.order}>
           {this.translate(title)}
           {sorted && <span aria-hidden="true" className="sort-mark">{sort.descending ? ' ▼' : ' ▲'}</span>}
@@ -38,7 +39,9 @@ export class HeaderCell extends AppComponent<{ pane: number; part: Part; column:
     const { pane, part, column } = this.props;
     tabs.focus(pane);
     tabs.sortBy(column, part);
-    const shown = tabs.current();
-    if (shown) this.resolve(settingsToken).keep('sort', shown, part);
+    const shown = tabs.list();
+    const settings = this.resolve(settingsToken);
+    if (shown && pane === RESULTS) settings.keepSearch(shown);
+    else if (shown) settings.keep('sort', shown, part);
   }
 }

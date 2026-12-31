@@ -86,8 +86,8 @@ export class TreeNode extends AppComponent<TreeNodeProps> {
     const { path } = this.props;
     const tabs = this.resolve(tabsToken);
     const tab = tabs.current();
-    if (!tab) return;
-    if (event.ctrlKey || event.metaKey) tabs.open(path, tab);
+    // From a page there is no list to change: the visit opens a tab.
+    if (tab && (event.ctrlKey || event.metaKey)) tabs.open(path, tab);
     else tabs.visit(path);
   }
 

@@ -1,4 +1,5 @@
 import { bind } from '@react-carburetor/core';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import type { Settings } from '#src/stores/settings/types.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
@@ -37,6 +38,9 @@ export class PartsControls extends AppComponent<{ pane: number }> {
     const tabs = this.resolve(tabsToken);
     tabs.focus(this.props.pane);
     tabs.setParts(parts as Settings['parts']);
-    this.resolve(settingsToken).change('parts', parts as Settings['parts']);
+    const settings = this.resolve(settingsToken);
+    const shown = tabs.list();
+    if (this.props.pane !== RESULTS) settings.change('parts', parts as Settings['parts']);
+    else if (shown) settings.keepSearch(shown);
   }
 }

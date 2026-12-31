@@ -18,9 +18,15 @@ export class IconLoader {
     return this.#cache.get(key);
   }
 
-  /** Calls `ready` once the icon is cached; returns the withdrawal of the wish. */
+  /**
+   * Calls `ready` once the icon is cached, at once when it is: it may have come after the wish for it was
+   * withdrawn, so nobody was told. Returns the withdrawal of the wish.
+   */
   want(key: string, ready: () => void): () => void {
-    if (this.#cache.has(key)) return noWish;
+    if (this.#cache.has(key)) {
+      ready();
+      return noWish;
+    }
     let listeners = this.#wanted.get(key);
     if (!listeners) this.#wanted.set(key, (listeners = new Set()));
     listeners.add(ready);

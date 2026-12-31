@@ -12,6 +12,9 @@ export function defaultSettings(): Settings {
     group: 'none',
     parts: 'mixed',
     halves: null,
+    search: {
+      view: 'table', sort: { column: 'path', descending: false }, group: 'none', parts: 'mixed', halves: null,
+    },
     sidebar: true,
     sidebarWidth: 224,
     showPlaces: true,

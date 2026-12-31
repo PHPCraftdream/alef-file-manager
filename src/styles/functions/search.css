@@ -31,23 +31,37 @@
     @apply type-small tone-neutral-subtle;
   }
 
+  /* How far the search is, and how its results are split. */
+  .search-head {
+    @apply shape-bar layout-row layout-gap layout-fixed tone-surface-raised;
+  }
+
   .search-summary {
-    @apply shape-note type-small layout-fixed tone-neutral-subtle;
+    @apply shape-fill type-small layout-grow tone-neutral-subtle;
   }
 
-  .result-row {
-    @apply shape-item layout-row layout-gap layout-float type-nowrap tone-quiet-row;
+  .path-column {
+    @apply shape-fill layout-strip layout-grow-twice tone-neutral-subtle;
   }
 
-  .result-open {
-    @apply shape-inset shape-fill layout-row layout-grow layout-clip type-start focus-ring behavior-click tone-control-soft;
+  .path-cell {
+    @apply shape-inset shape-fill layout-row layout-snug layout-grow-twice layout-clip tone-neutral-plain;
   }
 
-  .result-text {
-    @apply shape-fill layout-column layout-grow layout-clip tone-neutral-plain;
+  .found-path {
+    @apply type-cut layout-clip tone-neutral-subtle;
   }
 
-  .result-where {
-    @apply type-small type-cut layout-block layout-clip tone-neutral-subtle;
+  /* The folder beside a matching line: the line gets the rest of the cell. */
+  .found-place {
+    @apply shape-half type-cut layout-clip layout-fixed tone-neutral-subtle;
+  }
+
+  .found-line {
+    @apply type-cut layout-grow layout-clip tone-neutral-plain;
+  }
+
+  .reveal-button {
+    @apply shape-toggle layout-center layout-fixed focus-ring behavior-click tone-control-soft;
   }
 }

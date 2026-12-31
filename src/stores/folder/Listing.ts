@@ -1,5 +1,6 @@
 import type { Entry } from '#src/logic/files/entries/types.ts';
 import { matcherOf } from '#src/logic/files/filter/matcherOf.ts';
+import { passes } from '#src/logic/files/filter/passes.ts';
 import { segmentsOf } from '#src/logic/files/groups/segmentsOf.ts';
 import type { GroupBy, Segment } from '#src/logic/files/groups/types.ts';
 import type { Half } from '#src/logic/view/style/types.ts';
@@ -50,12 +51,12 @@ export class Listing {
     return this.#parts[part];
   }
 
-  /** The rows whose names the filter lets through; the last answer is kept. */
+  /** The rows the filter lets through; the last answer is kept. */
   matching(filter: string | undefined): Listing {
     const matches = matcherOf(filter);
     if (!matches || filter === undefined) return this;
     if (this.#matched?.filter !== filter) {
-      const rows = this.#rows.filter(({ name }) => matches(name));
+      const rows = this.#rows.filter((row) => passes(row, matches));
       this.#matched = { filter, listing: new Listing(rows, this.#by) };
     }
     return this.#matched.listing;

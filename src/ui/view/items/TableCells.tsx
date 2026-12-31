@@ -4,6 +4,7 @@ import { formatDate } from '#src/logic/view/format/formatDate.ts';
 import { formatSize } from '#src/logic/view/format/formatSize.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { FileIcon } from '#src/ui/common/FileIcon.tsx';
+import { PathCell } from './PathCell.tsx';
 
 /** The columns of one row of the table. */
 export class TableCells extends AppComponent<{ entry: Entry; columns: readonly SortColumn[] }> {
@@ -17,6 +18,7 @@ export class TableCells extends AppComponent<{ entry: Entry; columns: readonly S
           <FileIcon kind={kind} name={name} large={false} />
           <bdi className="file-name" data-hidden={hidden}>{name}</bdi>
         </span>
+        {columns.includes('path') && <PathCell entry={this.props.entry} />}
         {columns.includes('size') && (
           <span role="gridcell" className="size-cell" dir="ltr">{kind === 'file' ? formatSize(size) : ''}</span>
         )}

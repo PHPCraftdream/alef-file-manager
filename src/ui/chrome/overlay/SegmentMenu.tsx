@@ -123,12 +123,17 @@ export class SegmentMenu extends AppComponent<FolderMenu> {
     const spell = SPELLINGS[action];
     if (spell) this.copyPath(spell(this.props.path));
     else if (action === 'menuNewTab' || action === 'menuBeside') this.open(action === 'menuBeside');
-    else if (action === 'menuSearch') this.resolve(tabsToken).openSearch(this.props.path);
+    else if (action === 'menuSearch') this.search();
     else if (action === 'menuPin') this.resolve(settingsToken).pin(this.props.path);
     else if (action === 'menuCopy') this.put('copy');
     else if (action === 'menuCut') this.put('cut');
     else if (action === 'menuPaste') void this.resolve(transferToken).paste(this.props.path);
     else this.ask(action);
+  }
+
+  /** Opens a search in the folder. */
+  private search(): void {
+    this.resolve(tabsToken).openSearch(this.resolve(settingsToken).getData().search, this.props.path);
   }
 
   /** Puts the path on the clipboard as text. */

@@ -1,5 +1,11 @@
 import { bind } from '@react-carburetor/core';
 import type { ChangeEvent, FormEvent } from 'react';
+import { expandHome } from '#src/logic/files/paths/expandHome.ts';
+import { isWindows } from '#src/logic/files/paths/os/isWindows.ts';
+import { toSystemPath } from '#src/logic/files/paths/os/toSystemPath.ts';
+import { normalizePath } from '#src/native/desktop/normalizePath.ts';
+import { appToken } from '#src/stores/app/appToken.ts';
+import { placesToken } from '#src/stores/places/placesToken.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { searchToken } from '#src/search/searchToken.ts';
@@ -51,8 +57,18 @@ export class SearchForm extends AppComponent<{ id: string }> {
   @bind
   private run(event: FormEvent): void {
     event.preventDefault();
-    const { showHidden } = this.resolve(settingsToken).getData();
-    void this.resolve(searchToken).run(this.props.id, showHidden);
+    void this.start().catch(this.resolve(appToken).fail);
+  }
+
+  /** Searches the typed folder under its canonical spelling, which the paths of the results begin with. */
+  private async start(): Promise<void> {
+    const { id } = this.props;
+    const store = this.resolve(searchToken);
+    const home = this.resolve(placesToken).home() ?? '';
+    const typed = store.getData().searches[id].form.root;
+    const root = await normalizePath(expandHome(toSystemPath(typed, isWindows(home)), home));
+    store.edit(id, { root });
+    await store.run(id, this.resolve(settingsToken).getData().showHidden);
   }
 
   /** Ends the walk. */

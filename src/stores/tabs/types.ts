@@ -26,6 +26,8 @@ export interface Tab {
   page?: 'settings' | 'search';
   /** The folder a search page was opened on. */
   root?: string;
+  /** The list of a search page; the id of the tab stands for its folder. */
+  results?: Pane;
   /** One list, or two side by side; none on a page. */
   panes: Pane[];
   /** The pane that takes the commands. */

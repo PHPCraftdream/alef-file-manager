@@ -6,8 +6,9 @@ import { modeOf } from '#src/logic/view/selection/modeOf.ts';
 import { select } from '#src/logic/view/selection/select.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
 import { openEntry } from '#src/stores/app/openEntry.ts';
-import { folderTokens } from '#src/stores/folder/folderTokens.ts';
+import { listTokens } from '#src/search/results/listTokens.ts';
 import type { Part } from '#src/stores/folder/types.ts';
+import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { FileIcon } from '#src/ui/common/FileIcon.tsx';
@@ -34,20 +35,27 @@ export interface FileItemProps {
 export class FileItem extends AppComponent<FileItemProps> {
   /** Draws the entry where the list puts it. */
   render() {
-    const { index, view, mark, selected, left, top, width, height } = this.props;
+    const { entry, index, view, mark, selected, left, top, width, height } = this.props;
     const style = { insetInlineStart: left, top, width, height };
     return (
       // The grid holds the focus and handles the keys for its rows.
       /* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
          -- the grid has the focus and the keys */
       <div role="row" id={`row-${this.props.pane}-${this.props.part}-${index}`} aria-rowindex={index + 2}
-        aria-selected={selected} data-mark={mark}
+        aria-selected={selected} data-mark={mark} title={this.hint()}
         className={view === 'icons' ? 'file-tile' : 'file-row'} style={style} onClick={this.pick}
         onDoubleClick={this.open} onAuxClick={this.aside}>
-        {view === 'table' ? <TableCells entry={this.props.entry} columns={this.props.columns} />
+        {view === 'table' ? <TableCells entry={entry} columns={this.props.columns} />
           : this.renderName(view === 'icons')}
       </div>
     );
+  }
+
+  /** What a hit says in full: its path and its matching line. */
+  private hint(): string | undefined {
+    const { path, found } = this.props.entry;
+    if (!found) return undefined;
+    return found.line === undefined ? path : `${path}\n${found.line}: ${found.text}`;
   }
 
   /** The icon and the name, side by side or one above the other. */
@@ -64,9 +72,13 @@ export class FileItem extends AppComponent<FileItemProps> {
   /** Selects with the pointer. */
   @bind
   private pick(event: MouseEvent): void {
-    const listing = this.resolve(folderTokens[this.props.pane]).getData().listing.part(this.props.part);
+    const { pane, part, index } = this.props;
+    const tabs = this.resolve(tabsToken);
+    // The number of the row counts only what the filter leaves.
+    const filter = paneOf(tabs.getData(), pane)?.filters[part];
+    const { rows } = this.resolve(listTokens[pane]).getData().listing.part(part).matching(filter);
     const mode = modeOf(event);
-    this.resolve(tabsToken).select((selection) => select(selection, listing.rows, this.props.index, mode));
+    tabs.select((selection) => select(selection, rows, index, mode));
   }
 
   /** Opens the entry. */

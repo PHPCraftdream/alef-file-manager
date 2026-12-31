@@ -33,7 +33,7 @@ export class TabBar extends AppComponent {
   /** Searches from the shown folder. */
   @bind
   private search(): void {
-    this.resolve(tabsToken).openSearch();
+    this.resolve(tabsToken).openSearch(this.resolve(settingsToken).getData().search);
   }
 
   /** One tab of the strip. */

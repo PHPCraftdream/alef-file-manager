@@ -1,8 +1,9 @@
 import { bind } from '@react-carburetor/core';
 import { createRef, type ChangeEvent, type KeyboardEvent } from 'react';
 import { select } from '#src/logic/view/selection/select.ts';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
-import { folderTokens } from '#src/stores/folder/folderTokens.ts';
+import { listTokens } from '#src/search/results/listTokens.ts';
 import type { Part } from '#src/stores/folder/types.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
@@ -19,7 +20,7 @@ export class FilterBar extends AppComponent<{ pane: number; part: Part }> {
   render() {
     const { pane, part } = this.props;
     const text = paneOf(this.useCarburetor(this.resolve(tabsToken)), pane)?.filters[part];
-    const { listing } = this.useCarburetor(this.resolve(folderTokens[pane]));
+    const { listing } = this.useCarburetor(this.resolve(listTokens[pane]));
     const { filtering } = this.useCarburetor(this.resolve(appToken));
     this.asked = filtering?.pane === pane && filtering.part === part;
     if (text === undefined) return null;
@@ -30,7 +31,8 @@ export class FilterBar extends AppComponent<{ pane: number; part: Part }> {
     return (
       <div className="filter-bar">
         <input ref={this.input} type="text" dir="auto" aria-label={this.translate('filter')} value={text}
-          placeholder={this.translate('filterHint')} className="filter-field" onChange={this.type}
+          placeholder={this.translate(pane === RESULTS ? 'filterFoundHint' : 'filterHint')}
+          className="filter-field" onChange={this.type}
           onKeyDown={this.press} />
         <output className="filter-count">{count}</output>
         <IconButton icon="close" label={this.translate('filterClose')} onClick={this.close} />
@@ -97,8 +99,8 @@ export class FilterBar extends AppComponent<{ pane: number; part: Part }> {
   private enter(): void {
     const { pane, part } = this.props;
     const tabs = this.here();
-    const shown = tabs.current();
-    const listed = this.resolve(folderTokens[pane]).getData().listing.part(part).matching(shown?.filters[part]);
+    const shown = tabs.list();
+    const listed = this.resolve(listTokens[pane]).getData().listing.part(part).matching(shown?.filters[part]);
     if (listed.rows.length > 0 && listed.indexOf(shown?.selection.cursor ?? null) < 0) {
       tabs.select((selection) => select(selection, listed.rows, 0, 'single'));
     }

@@ -1,5 +1,6 @@
 import { bind } from '@react-carburetor/core';
 import { commandOf } from '#src/logic/nav/shortcuts/commandOf.ts';
+import { resultsToken } from '#src/search/results/resultsToken.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import { placesToken } from '#src/stores/places/placesToken.ts';
@@ -41,6 +42,7 @@ export class Shortcuts extends AppComponent {
       app: this.resolve(appToken),
       folders: [this.resolve(folderTokens[0]), this.resolve(folderTokens[1])],
       places: this.resolve(placesToken),
+      results: this.resolve(resultsToken),
       settings: this.resolve(settingsToken),
       tabs: this.resolve(tabsToken),
       transfer: this.resolve(transferToken),

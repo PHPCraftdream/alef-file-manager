@@ -1,5 +1,7 @@
 import type { Operation } from '#src/logic/files/paste/types.ts';
 import type { Command } from '#src/logic/nav/shortcuts/types.ts';
+import type { ResultsStore } from '#src/search/results/ResultsStore.ts';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
 import type { AppStore } from '#src/stores/app/AppStore.ts';
 import type { FolderStore } from '#src/stores/folder/FolderStore.ts';
 import { shownRows } from '#src/stores/folder/shownRows.ts';
@@ -15,6 +17,8 @@ export interface Stores {
   /** One for every pane. */
   folders: readonly FolderStore[];
   places: PlacesStore;
+  /** What the shown search found. */
+  results: ResultsStore;
   settings: SettingsStore;
   tabs: TabsStore;
   transfer: TransferStore;
@@ -23,16 +27,18 @@ export interface Stores {
 
 /** The folder on screen when it can be acted on: it is the one of the tab and it is read. */
 function ready({ folders, tabs }: Stores): string | null {
-  const { path, status } = folders[tabs.focused()].getData();
-  return status === 'ready' && path === tabs.current()?.history.current.path ? path : null;
+  const { path, status } = folders[tabs.focused()]?.getData() ?? {};
+  return path !== undefined && status === 'ready' && path === tabs.current()?.history.current.path ? path : null;
 }
 
 /** Puts the selected entries in sight on the clipboard, in the order of the list. */
 function put(stores: Stores, operation: Operation): void {
-  const pane = stores.tabs.current();
-  if (!pane || ready(stores) === null) return;
+  const pane = stores.tabs.list();
+  const found = stores.tabs.focused() === RESULTS;
+  if (!pane || (!found && ready(stores) === null)) return;
+  const list = found ? stores.results : stores.folders[stores.tabs.focused()];
   const paths: string[] = [];
-  for (const row of shownRows(stores.folders[stores.tabs.focused()].getData().listing, pane)) {
+  for (const row of shownRows(list.getData().listing, pane)) {
     if (pane.selection.selected.has(row.path)) paths.push(row.path);
   }
   stores.transfer.put(paths, operation);
@@ -68,7 +74,7 @@ const ACTIONS: Record<Exclude<Command['name'], 'tab'>, (stores: Stores) => void>
   toggleHidden: ({ settings }) => settings.toggle('showHidden'),
   split: ({ tabs }) => tabs.split(),
   otherPane: ({ tabs }) => tabs.focus(1 - tabs.focused()),
-  search: ({ tabs }) => tabs.openSearch(),
+  search: ({ settings, tabs }) => tabs.openSearch(settings.getData().search),
   filter: openFilter,
   saveProject: ({ app }) => app.openDialog({ kind: 'saveProject' }),
 };

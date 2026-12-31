@@ -1,6 +1,7 @@
 import type { TReadonly } from '@react-carburetor/core';
 import type { Entry } from '#src/logic/files/entries/types.ts';
 import { matcherOf } from '#src/logic/files/filter/matcherOf.ts';
+import { passes } from '#src/logic/files/filter/passes.ts';
 import type { Pane } from '#src/stores/tabs/types.ts';
 
 interface Rows {
@@ -17,5 +18,8 @@ export function shownRows(listing: Sifted, { parts, filters }: TReadonly<Pane>):
   if (parts === 'mixed') return listing.matching(filters.all).rows;
   const [dirs, files] = [matcherOf(filters.dirs), matcherOf(filters.files)];
   if (!dirs && !files) return listing.rows;
-  return listing.rows.filter(({ kind, name }) => (kind === 'dir' ? dirs : files)?.(name) ?? true);
+  return listing.rows.filter((row) => {
+    const matches = row.kind === 'dir' ? dirs : files;
+    return !matches || passes(row, matches);
+  });
 }

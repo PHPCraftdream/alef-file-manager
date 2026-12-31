@@ -73,7 +73,7 @@ function movingMode(event: KeyboardEvent): SelectMode {
 export function viewKeys(event: KeyboardEvent, context: KeyContext): boolean {
   if (event.altKey) return false;
   const { listing, layout, page } = context;
-  const index = listing.indexOf(context.tabs.current()?.selection.cursor ?? null);
+  const index = listing.indexOf(context.tabs.list()?.selection.cursor ?? null);
   const rtl = document.documentElement.dir === 'rtl';
   const target = moveIndex({ key: event.key, index, page, rtl, layout });
   if (target === null) return act(event, context, index);

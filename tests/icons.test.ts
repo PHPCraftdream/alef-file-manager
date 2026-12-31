@@ -45,6 +45,20 @@ test('few requests at a time, busy is retried, unwanted icons are not asked', as
   assert.equal(ready, 1);
 });
 
+test('an icon that came after its wish was withdrawn is given to the next one who asks', async () => {
+  const answers: ((url: string) => void)[] = [];
+  const loader = new IconLoader({
+    fetch: () => new Promise((resolve) => answers.push(resolve)), isBusy: () => false, delay: () => {},
+  });
+  let ready = 0;
+  loader.want('a', () => ready++)();
+  answers[0]('url:a');
+  await tick();
+  assert.equal(ready, 0);
+  loader.want('a', () => ready++);
+  assert.equal(ready, 1);
+});
+
 test('the glyph ink of every theme is the neutral ink of its palette', () => {
   const css = readFileSync(new URL('../src/styles/palette.css', import.meta.url), 'utf8');
   const found = [...css.matchAll(/(--palette-[\w-]+): (#[0-9a-f]+);/g)];
