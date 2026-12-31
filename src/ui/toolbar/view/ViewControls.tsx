@@ -4,6 +4,7 @@ import type { SortColumn } from '#src/logic/files/entries/types.ts';
 import { styleOf } from '#src/logic/view/style/styleOf.ts';
 import type { Style } from '#src/logic/view/style/types.ts';
 import type { Part } from '#src/stores/folder/types.ts';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
@@ -25,6 +26,9 @@ const COLUMNS: readonly Choice[] = [
   { value: 'type', label: 'type' },
   { value: 'modified', label: 'modified' },
 ];
+
+/** The columns of what a search found. */
+const FOUND: readonly Choice[] = [COLUMNS[0], { value: 'path', label: 'path' }, ...COLUMNS.slice(1)];
 
 const GROUPS: readonly Choice[] = [
   { value: 'none', label: 'groupNone' },
@@ -94,15 +98,16 @@ export class ViewControls extends AppComponent<{ pane: number; part: Part }, { f
       <IconButton icon={descending ? 'descending' : 'ascending'} onClick={this.reverse}
         label={this.translate(descending ? 'descending' : 'ascending')} />
     );
+    const columns = this.props.pane === RESULTS ? FOUND : COLUMNS;
     if (this.state.folded) {
       return (
-        <DropChoice legend={this.translate('sortBy')} choices={COLUMNS} chosen={column} onChoose={this.order}>
+        <DropChoice legend={this.translate('sortBy')} choices={columns} chosen={column} onChoose={this.order}>
           {direction}
         </DropChoice>
       );
     }
     return (
-      <ChoiceGroup legend={this.translate('sortBy')} choices={COLUMNS} chosen={[column]} onChoose={this.order} inline
+      <ChoiceGroup legend={this.translate('sortBy')} choices={columns} chosen={[column]} onChoose={this.order} inline
         bare={short}>
         {direction}
       </ChoiceGroup>
@@ -157,8 +162,10 @@ export class ViewControls extends AppComponent<{ pane: number; part: Part }, { f
 
   /** Remembers the choice for the tabs to come. */
   private keep(key: keyof Style): void {
-    const pane = this.here().current();
-    if (pane) this.resolve(settingsToken).keep(key, pane, this.props.part);
+    const pane = this.here().list();
+    const settings = this.resolve(settingsToken);
+    if (pane && this.props.pane === RESULTS) settings.keepSearch(pane);
+    else if (pane) settings.keep(key, pane, this.props.part);
   }
 
   /** Another view. */
@@ -180,7 +187,7 @@ export class ViewControls extends AppComponent<{ pane: number; part: Part }, { f
   private filter(): void {
     const { pane, part } = this.props;
     const tabs = this.here();
-    const open = tabs.current()?.filters[part] !== undefined;
+    const open = tabs.list()?.filters[part] !== undefined;
     tabs.setFilter(part, open ? undefined : '');
     if (!open) this.resolve(appToken).askFilter(pane, part);
   }
@@ -195,7 +202,7 @@ export class ViewControls extends AppComponent<{ pane: number; part: Part }, { f
   /** Turns the order around. */
   @bind
   private reverse(): void {
-    const pane = this.here().current();
+    const pane = this.here().list();
     if (pane) this.order(styleOf(pane, this.props.part).sort.column);
   }
 }

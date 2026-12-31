@@ -1,8 +1,10 @@
 import { Carburetor, bind } from '@react-carburetor/core';
 import { copyHalves } from '#src/logic/view/style/copyHalves.ts';
+import { copyStyle } from '#src/logic/view/style/copyStyle.ts';
 import type { Half, Style, Styled } from '#src/logic/view/style/types.ts';
 import { loadPreferences } from '#src/native/prefs/loadPreferences.ts';
 import { savePreference } from '#src/native/prefs/savePreference.ts';
+import type { Look } from '#src/stores/tabs/types.ts';
 import { defaultSettings } from './defaultSettings.ts';
 import { restoreSettings } from './restoreSettings.ts';
 import type { Settings, Switch } from './types.ts';
@@ -46,6 +48,11 @@ export class SettingsStore extends Carburetor<Settings, { failed: unknown }> {
     else if (key === 'sort') this.change(key, { ...look.sort });
     else if (key === 'view') this.change(key, look.view);
     else this.change(key, look.group);
+  }
+
+  /** Remembers for the searches to come how the results of one are shown. */
+  keepSearch(look: Look): void {
+    this.change('search', { ...copyStyle(look), halves: copyHalves(look.halves), parts: look.parts });
   }
 
   /** Turns a switch over. */

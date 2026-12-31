@@ -1,5 +1,6 @@
 import { bind } from '@react-carburetor/core';
 import { createRef, type KeyboardEvent, type ReactNode, type UIEvent } from 'react';
+import type { SortColumn } from '#src/logic/files/entries/types.ts';
 import { columnsFor } from '#src/logic/view/geometry/columnsFor.ts';
 import { geometryOf } from '#src/logic/view/geometry/geometryOf.ts';
 import type { ViewKind } from '#src/logic/view/geometry/types.ts';
@@ -7,8 +8,9 @@ import { rowPool } from '#src/logic/view/scroll/rowPool.ts';
 import { Layout } from '#src/logic/view/layout/Layout.ts';
 import type { Selection } from '#src/logic/view/selection/Selection.ts';
 import { styleOf } from '#src/logic/view/style/styleOf.ts';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
-import { folderTokens } from '#src/stores/folder/folderTokens.ts';
+import { listTokens } from '#src/search/results/listTokens.ts';
 import type { Listed } from '#src/stores/folder/Listing.ts';
 import type { Part } from '#src/stores/folder/types.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
@@ -59,7 +61,7 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
   /** Draws the header and the rows in view. */
   render() {
     const { pane, part } = this.props;
-    const folder = this.useCarburetor(this.resolve(folderTokens[pane]));
+    const folder = this.useCarburetor(this.resolve(listTokens[pane]));
     const shown = paneOf(this.useCarburetor(this.resolve(tabsToken)), pane);
     const current = folder.path === shown?.history.current.path;
     const view: ViewKind = shown ? styleOf(shown, part).view : 'table';
@@ -77,11 +79,10 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
         aria-activedescendant={cursor >= 0 ? `row-${pane}-${part}-${cursor}` : undefined} className="file-grid"
         onKeyDown={this.press}>
         {view === 'table' && (
-          <ColumnHeader pane={pane} part={part} scrollbar={this.state.scrollbar}
-            columns={columnsFor(this.state.width)} />
+          <ColumnHeader pane={pane} part={part} scrollbar={this.state.scrollbar} columns={this.columns()} />
         )}
         {this.renderBox(layout, listing, this.renderItems(layout, listing, selection, view),
-          current && folder.status === 'ready', listing === folder.listing.part(part) ? EMPTY[part] : 'noMatches')}
+          current && folder.status === 'ready', listing === folder.listing.part(part) ? this.empty() : 'noMatches')}
       </div>
     );
   }
@@ -96,6 +97,16 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
         <Scrollbar top={scrollTop} view={height} total={layout.total} onScroll={this.scrollTo} />
       </div>
     );
+  }
+
+  /** What a list with no rows says. */
+  private empty(): string {
+    return this.props.pane === RESULTS ? 'nothingFound' : EMPTY[this.props.part];
+  }
+
+  /** The columns there is room for. */
+  private columns(): readonly SortColumn[] {
+    return columnsFor(this.state.width, this.props.pane === RESULTS);
   }
 
   /** Where the entries of the list stand in the view. */
@@ -120,7 +131,7 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
         <FileItem key={index % pool} pane={pane} part={part} entry={entry} index={index} view={view}
           selected={selected} mark={markOf(selected, selection.cursor === entry.path)}
           left={layout.columnOf(index) * itemWidth} top={layout.topOf(index)} width={itemWidth}
-          height={rowHeight} columns={columnsFor(this.state.width)} />,
+          height={rowHeight} columns={this.columns()} />,
       );
     }
     return (
@@ -137,7 +148,8 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
   /** Takes the focus and follows the size of the list. */
   componentDidMount(): void {
     super.componentDidMount();
-    if (this.takesKeys()) this.grid.current?.focus();
+    // What a search finds comes up while its form is still in use.
+    if (this.props.pane !== RESULTS && this.takesKeys()) this.grid.current?.focus();
     window.addEventListener('resize', this.measure);
     if (typeof ResizeObserver === 'function' && this.body.current) {
       this.observer = new ResizeObserver(this.measure);
@@ -214,7 +226,7 @@ export class FileView extends AppComponent<{ pane: number; part: Part }, State> 
     if (event.target !== event.currentTarget || !this.shown) return;
     const { listing, layout, path } = this.shown;
     const tabs = this.resolve(tabsToken);
-    const shown = tabs.current();
+    const shown = tabs.list();
     // The list of the folder being left takes no input.
     if (!shown || path !== shown.history.current.path) return;
     const { rowHeight } = geometryOf(styleOf(shown, this.props.part).view, this.state.width);

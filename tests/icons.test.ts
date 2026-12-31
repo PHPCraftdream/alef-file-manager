@@ -46,11 +46,13 @@ test('few requests at a time, busy is retried, unwanted icons are not asked', as
 });
 
 test('an icon that came after its wish was withdrawn is given to the next one who asks', async () => {
-  const answer = Promise.withResolvers<string>();
-  const loader = new IconLoader({ fetch: () => answer.promise, isBusy: () => false, delay: () => {} });
+  const answers: ((url: string) => void)[] = [];
+  const loader = new IconLoader({
+    fetch: () => new Promise((resolve) => answers.push(resolve)), isBusy: () => false, delay: () => {},
+  });
   let ready = 0;
   loader.want('a', () => ready++)();
-  answer.resolve('url:a');
+  answers[0]('url:a');
   await tick();
   assert.equal(ready, 0);
   loader.want('a', () => ready++);

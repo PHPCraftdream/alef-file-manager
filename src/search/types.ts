@@ -1,6 +1,3 @@
-import type { Entry } from '#src/logic/files/entries/types.ts';
-import type { Hits } from './Hits.ts';
-
 export type PatternKind = 'text' | 'mask' | 'regex';
 
 /** What is typed about a name or about the content. */
@@ -28,20 +25,16 @@ export interface Form {
   accessed: Days;
 }
 
-export interface Hit {
-  entry: Entry;
-  /** The matching line and its part around the match, when the content was searched. */
-  line?: number;
-  text?: string;
-}
-
-/** One search tab: what is asked, how far the walk is and what it has found. */
+/** One search tab: what is asked, how far the walk is and how much it has found. */
 export interface Search {
   form: Form;
   status: 'idle' | 'running' | 'done' | 'stopped' | 'failed';
   /** The code of a failure, or the date that cannot be read. */
   error: string;
-  hits: Hits;
+  /** How many of the hits are out for the list. */
+  count: number;
+  /** Grows whenever hits are put out. */
+  batch: number;
   scanned: number;
   skipped: number;
   truncated: boolean;

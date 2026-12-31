@@ -1,4 +1,5 @@
 import { Carburetor, bind, type TReadonly } from '@react-carburetor/core';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
 import { nextSort } from '#src/logic/files/entries/nextSort.ts';
 import type { SortColumn } from '#src/logic/files/entries/types.ts';
 import { refilter } from '#src/logic/files/filter/refilter.ts';
@@ -39,10 +40,10 @@ function show(draft: TabsState, id: string): void {
   draft.active = id;
 }
 
-/** The pane of the active tab that takes the commands. */
+/** The list of the active tab that takes the commands. */
 function focused(draft: TabsState): Pane {
   const tab = draft.tabs[draft.active];
-  return tab.panes[tab.focus];
+  return tab.results ?? tab.panes[tab.focus];
 }
 
 /** Moves the focused pane through its history; the filters stay with the folder that is left. */
@@ -148,9 +149,15 @@ export class TabsStore extends Carburetor<TabsState> {
     return paneOf(this.data) as Pane | undefined;
   }
 
-  /** The number of the pane that takes the commands. */
+  /** The list that takes the commands: a pane with a folder, or what a search found. */
+  list(): Pane | undefined {
+    return paneOf(this.data, this.focused()) as Pane | undefined;
+  }
+
+  /** The number of the list that takes the commands. */
   focused(): number {
-    return this.data.tabs[this.data.active]?.focus ?? 0;
+    const tab = this.data.tabs[this.data.active];
+    return tab?.results ? RESULTS : tab?.focus ?? 0;
   }
 
   /** Gives the commands to the pane. */
@@ -188,10 +195,11 @@ export class TabsStore extends Carburetor<TabsState> {
     this.update(insert, { id: `tab-${this.data.serial + 1}`, page: 'settings', panes: [], focus: 0 }, true);
   }
 
-  /** Opens a search tab on the folder, or on the folder of the shown list. */
-  openSearch(folder?: string): void {
+  /** Opens a search tab on the folder, or on the folder of the shown list; `look` is that of its results. */
+  openSearch(look: TReadonly<Look>, folder?: string): void {
     const root = folder ?? folderPane(this.data)?.history.current.path ?? '';
-    this.update(insert, { id: `tab-${this.data.serial + 1}`, page: 'search', root, panes: [], focus: 0 }, true);
+    const id = `tab-${this.data.serial + 1}`;
+    this.update(insert, { id, page: 'search', root, results: newPane(id, look), panes: [], focus: 0 }, true);
   }
 
   /** Opens one more tab on the folder of the shown one. */
@@ -263,28 +271,28 @@ export class TabsStore extends Carburetor<TabsState> {
 
   /** Changes what is selected in the shown tab. */
   select(change: (selection: Selection) => Selection): void {
-    const pane = this.current();
+    const pane = this.list();
     if (pane) this.update(mark, change(pane.selection));
   }
 
   /** Orders the list or a half by the column; the same column turns around. */
   sortBy(column: SortColumn, part: Half | 'all'): void {
-    const pane = this.current();
+    const pane = this.list();
     if (pane) this.update(dress, part, { sort: nextSort(styleOf(pane, part).sort, column) });
   }
 
   /** Shows the list or a half in another view or grouping. */
   restyle(part: Half | 'all', patch: Partial<Omit<Style, 'sort'>>): void {
-    if (this.current()) this.update(dress, part, patch);
+    if (this.list()) this.update(dress, part, patch);
   }
 
   /** Leaves the names that fit the filter in the list or a half; `undefined` closes the filter. */
   setFilter(part: Half | 'all', filter: string | undefined): void {
-    if (this.current()) this.update(sift, part, filter);
+    if (this.list()) this.update(sift, part, filter);
   }
 
   /** Folders and files together or apart. */
   setParts(parts: Parts): void {
-    if (this.current()) this.update(arrange, parts);
+    if (this.list()) this.update(arrange, parts);
   }
 }

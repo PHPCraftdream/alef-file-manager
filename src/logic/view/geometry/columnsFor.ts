@@ -8,9 +8,19 @@ const SETS: readonly { from: number; columns: readonly SortColumn[] }[] = [
   { from: 0, columns: ['name'] },
 ];
 
-/** The columns a table of the width has room for. */
-export function columnsFor(width: number): readonly SortColumn[] {
+/** The same for what a search found: where it lies comes before its size and date. */
+const FOUND: typeof SETS = [
+  { from: 860, columns: ['name', 'path', 'size', 'type', 'modified'] },
+  { from: 660, columns: ['name', 'path', 'size', 'modified'] },
+  { from: 500, columns: ['name', 'path', 'modified'] },
+  { from: 260, columns: ['name', 'path'] },
+  { from: 0, columns: ['name'] },
+];
+
+/** The columns a table of the width has room for; `found` for what a search found. */
+export function columnsFor(width: number, found = false): readonly SortColumn[] {
+  const sets = found ? FOUND : SETS;
   let at = 0;
-  while (width < SETS[at].from) at += 1;
-  return SETS[at].columns;
+  while (width < sets[at].from) at += 1;
+  return sets[at].columns;
 }

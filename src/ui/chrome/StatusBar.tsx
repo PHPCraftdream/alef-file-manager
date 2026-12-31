@@ -1,6 +1,7 @@
 import { formatSize } from '#src/logic/view/format/formatSize.ts';
 import { summarize } from '#src/logic/view/format/summarize.ts';
-import { folderTokens } from '#src/stores/folder/folderTokens.ts';
+import { listTokens } from '#src/search/results/listTokens.ts';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
 import { shownRows } from '#src/stores/folder/shownRows.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
@@ -12,9 +13,11 @@ export class StatusBar extends AppComponent {
   /** Draws the bar. */
   render() {
     const state = this.useCarburetor(this.resolve(tabsToken));
-    const folder = this.useCarburetor(this.resolve(folderTokens[state.tabs[state.active]?.focus ?? 0]));
-    const pane = paneOf(state);
-    // A page lists nothing: only the transfers are told there.
+    const tab = state.tabs[state.active];
+    const index = tab?.results ? RESULTS : tab?.focus ?? 0;
+    const folder = this.useCarburetor(this.resolve(listTokens[index]));
+    const pane = paneOf(state, index);
+    // The settings list nothing: only the transfers are told there.
     if (!pane) return <footer className="status-bar"><TransferBar /></footer>;
     const current = folder.path === pane.history.current.path;
     const rows = folder.status === 'error' ? [] : shownRows(folder.listing, pane);

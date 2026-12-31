@@ -5,11 +5,14 @@ import { copyHalves } from '#src/logic/view/style/copyHalves.ts';
 import { copyStyle } from '#src/logic/view/style/copyStyle.ts';
 import { rootFolder } from '#src/native/prefs/rootFolder.ts';
 import { projectArgument } from '#src/native/prefs/projects/argument.ts';
+import { RESULTS } from '#src/search/results/resultsPane.ts';
+import { resultsToken } from '#src/search/results/resultsToken.ts';
 import { searchToken } from '#src/search/searchToken.ts';
+import type { Search } from '#src/search/types.ts';
 import { appToken } from '#src/stores/app/appToken.ts';
 import { openProject } from '#src/stores/app/project/open.ts';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
-import type { Loaded } from '#src/stores/folder/types.ts';
+import type { FolderStatus, Loaded } from '#src/stores/folder/types.ts';
 import { placesToken } from '#src/stores/places/placesToken.ts';
 import { settingsToken } from '#src/stores/settings/settingsToken.ts';
 import { paneOf } from '#src/stores/tabs/paneOf.ts';
@@ -19,6 +22,11 @@ import { rootOf } from '#src/stores/tree/rootOf.ts';
 import { treeToken } from '#src/stores/tree/treeToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { selectors } from './selectors.ts';
+
+/** The state of a search as that of a list. */
+const SHOWN: Record<Search['status'], FolderStatus> = {
+  idle: 'loading', running: 'reading', done: 'ready', stopped: 'ready', failed: 'ready',
+};
 
 /** Sets the language of the document and its direction. */
 function applyLanguage(language: string): void {
@@ -57,6 +65,9 @@ export class Wiring extends AppComponent {
     this.useStoreEffect('leftOrder', tabs, selectors.leftOrder, this.arrange);
     this.useStoreEffect('rightOrder', tabs, selectors.rightOrder, this.arrange);
     this.useStoreEffect('listed', settings, selectors.listed, this.arrange);
+    this.useStoreEffect('resultsOrder', tabs, selectors.resultsOrder, this.collect);
+    this.useStoreEffect('resultsListed', settings, selectors.listed, this.collect);
+    this.useStoreEffect('found', this.resolve(searchToken), selectors.found, this.collect);
     this.useStoreEffect('left', tabs, selectors.leftPath, this.showLeft);
     this.useStoreEffect('right', tabs, selectors.rightPath, this.showRight);
     this.useStoreEffect('focused', tabs, selectors.shownPath, this.reveal);
@@ -122,6 +133,23 @@ export class Wiring extends AppComponent {
       const halves = copyHalves(pane.halves);
       this.resolve(token).arrange({ showHidden, foldersFirst, group, sort, halves });
     });
+  }
+
+  /** Lists what the shown search has found, the way its tab asks. */
+  @bind
+  private collect(): void {
+    const state = this.resolve(tabsToken).getData();
+    const pane = paneOf(state, RESULTS);
+    const search = this.resolve(searchToken);
+    const status = search.getData().searches[state.active]?.status;
+    if (!pane || !status) return;
+    const { foldersFirst } = this.resolve(settingsToken).getData();
+    const { sort, group } = copyStyle(pane);
+    this.resolve(resultsToken).show(
+      { path: state.active, status: SHOWN[status], entries: search.found(state.active) },
+      // Whether hidden entries are found was asked of the search itself.
+      { showHidden: true, foldersFirst, group, sort, halves: copyHalves(pane.halves) },
+    );
   }
 
   /** Opens the tree down to the shown folder, when asked to. */
