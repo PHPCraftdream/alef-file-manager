@@ -42,6 +42,7 @@ export class IconStore extends Carburetor<IconState> {
 
   /** The loader has the icon. */
   #arrived(key: string): void {
+    if (this.data.urls[key] !== undefined) return;
     this.update(keep, key, this.#loader.get(key) ?? '');
   }
 

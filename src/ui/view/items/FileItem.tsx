@@ -8,6 +8,7 @@ import { appToken } from '#src/stores/app/appToken.ts';
 import { openEntry } from '#src/stores/app/openEntry.ts';
 import { folderTokens } from '#src/stores/folder/folderTokens.ts';
 import type { Part } from '#src/stores/folder/types.ts';
+import { paneOf } from '#src/stores/tabs/paneOf.ts';
 import { tabsToken } from '#src/stores/tabs/tabsToken.ts';
 import { AppComponent } from '#src/ui/common/AppComponent.tsx';
 import { FileIcon } from '#src/ui/common/FileIcon.tsx';
@@ -64,9 +65,13 @@ export class FileItem extends AppComponent<FileItemProps> {
   /** Selects with the pointer. */
   @bind
   private pick(event: MouseEvent): void {
-    const listing = this.resolve(folderTokens[this.props.pane]).getData().listing.part(this.props.part);
+    const { pane, part, index } = this.props;
+    const tabs = this.resolve(tabsToken);
+    // The number of the row counts only what the filter leaves.
+    const filter = paneOf(tabs.getData(), pane)?.filters[part];
+    const { rows } = this.resolve(folderTokens[pane]).getData().listing.part(part).matching(filter);
     const mode = modeOf(event);
-    this.resolve(tabsToken).select((selection) => select(selection, listing.rows, this.props.index, mode));
+    tabs.select((selection) => select(selection, rows, index, mode));
   }
 
   /** Opens the entry. */
